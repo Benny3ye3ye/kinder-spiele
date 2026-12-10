@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Erdbeer-Schatz!</title>
+  <meta name="description" content="Finde die versteckte Erdbeere unter den goldenen Bienenwaben! Kalt-Warm-Suchspiel mit 6 Stufen für Kinder ab 6 Jahren." />
+  <meta name="theme-color" content="#EC4899" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Erdbeer-Schatz" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sonnige Honig- & Erdbeerwiesen-Kulisse -->
+  <div class="storybook-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FDE68A"/>
+          <stop offset="52%" stop-color="#FEF3C7"/>
+          <stop offset="100%" stop-color="#FCE7F3"/>
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FACC15" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky-grad)"/>
+      <circle cx="1020" cy="120" r="205" fill="url(#sun-glow)"/>
+      <g fill="#FFFFFF" opacity="0.7">
+        <path d="M80,148 Q108,108 156,118 Q186,88 232,114 Q268,114 278,148 Z"/>
+        <path d="M875,182 Q902,150 942,160 Q968,134 1008,154 Q1040,154 1050,182 Z"/>
+        <path d="M500,98 Q522,74 552,82 Q574,62 604,78 Q628,78 636,98 Z"/>
+      </g>
+      <!-- Sanfte Wiesen-Hügel -->
+      <path d="M-40,685 Q270,575 630,665 Q965,745 1240,630 L1240,840 L-40,840 Z" fill="#86EFAC" opacity="0.72"/>
+      <path d="M-40,740 Q380,645 785,730 Q1060,780 1240,715 L1240,840 L-40,840 Z" fill="#4ADE80" opacity="0.52"/>
+      <!-- Kleine Wiesenblumen & Beerenpunkte -->
+      <g opacity="0.88">
+        <circle cx="135" cy="705" r="7" fill="#FFFFFF"/>
+        <circle cx="135" cy="705" r="3" fill="#FACC15"/>
+        <circle cx="290" cy="685" r="6" fill="#EC4899"/>
+        <circle cx="945" cy="728" r="7" fill="#FFFFFF"/>
+        <circle cx="945" cy="728" r="3" fill="#FACC15"/>
+        <circle cx="1055" cy="700" r="6" fill="#FB7185"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🌼</span>
+          <span id="level-name">Stufe 1 · Kleine Wiese</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <section class="board-zone" aria-label="Waben-Spielfeld">
+        <div class="hex-board-frame">
+          <svg id="hex-svg" class="hex-svg" role="img" aria-label="Wabenfeld zum Suchen der versteckten Erdbeere"></svg>
+        </div>
+      </section>
+
+      <section class="toolbar-zone" aria-label="Temperatur-Legende und Steuerung">
+        <div class="toolbar-card">
+          <!-- Visuelle Kalt -> Heiß Thermometer-Legende -->
+          <div class="thermo-bar" role="note" aria-label="Farb-Legende von Eiskalt bis Ganz heiß">
+            <span class="thermo-end cold">❄️ Kalt</span>
+            <div class="thermo-swatches">
+              <span class="thermo-swatch" data-tier="5" style="--swatch:#3B82F6;--swatch-ring:#1D4ED8;" title="Eiskalt (5+ Schritte)"></span>
+              <span class="thermo-swatch" data-tier="4" style="--swatch:#14B8A6;--swatch-ring:#0F766E;" title="Kühl (4 Schritte)"></span>
+              <span class="thermo-swatch" data-tier="3" style="--swatch:#FACC15;--swatch-ring:#CA8A04;" title="Lauwarm (3 Schritte)"></span>
+              <span class="thermo-swatch" data-tier="2" style="--swatch:#F97316;--swatch-ring:#C2410C;" title="Warm (2 Schritte)"></span>
+              <span class="thermo-swatch" data-tier="1" style="--swatch:#EF4444;--swatch-ring:#B91C1C;" title="Ganz heiß! (1 Schritt)"></span>
+            </div>
+            <span class="thermo-end hot">🔥 Heiß!</span>
+          </div>
+
+          <!-- Status & Aktionen -->
+          <div class="bottom-row">
+            <div class="counters-group">
+              <div class="metric-pill" aria-live="polite">
+                <span>Versuche</span>
+                <strong id="tries-count">0</strong>
+              </div>
+              <div id="berry-pill" class="metric-pill berry-pill hidden" aria-live="polite">
+                <span>🍓</span>
+                <strong id="berry-count">0/2</strong>
+              </div>
+            </div>
+
+            <div id="status-pill" class="status-bubble" aria-live="polite">
+              Tippe auf eine goldene Wabe und finde die versteckte Erdbeere! 🍓
+            </div>
+
+            <div class="tool-actions">
+              <button id="btn-hint" class="action-btn btn-hint" type="button" aria-label="Tipp anzeigen">
+                <span>💡</span>
+                <span>Tipp</span>
+              </button>
+              <button id="btn-new" class="action-btn btn-new" type="button" aria-label="Neue Wabe starten">
+                <span>🔄</span>
+                <span>Neu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Erdbeer-Schatz! 🍓</h1>
+          <p class="modal-subtitle">Tippe auf die Waben: Blau ist kalt, Rot ist ganz heiß – direkt neben der Erdbeere!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🍓</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Super gesucht! Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es einen Erdbeer-Schatz-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

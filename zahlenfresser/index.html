@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Zahlenfresser!</title>
+  <meta name="description" content="Hilf Mampfi dem Zahlenfresser, alle passenden Rechenaufgaben auf der sonnigen Gartenwiese zu mampfen – inspiriert von GCompris." />
+  <meta name="theme-color" content="#3CC878" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zahlenfresser" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sonnige Gartenwiesen-Kulisse -->
+  <div class="garden-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-meadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#BAE6FD"/>
+          <stop offset="28%" stop-color="#D9F99D"/>
+          <stop offset="62%" stop-color="#7CE08A"/>
+          <stop offset="100%" stop-color="#3FBE72"/>
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+          <stop offset="55%" stop-color="#FDE047" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky-meadow)"/>
+      <!-- Warme Sonne oben links -->
+      <circle cx="150" cy="95" r="140" fill="url(#sun-glow)"/>
+      <circle cx="150" cy="95" r="46" fill="#FEF08A" opacity="0.88"/>
+      <!-- Sanfte Wolken -->
+      <g fill="#FFFFFF" opacity="0.58">
+        <ellipse cx="420" cy="78" rx="68" ry="26"/>
+        <ellipse cx="468" cy="72" rx="46" ry="22"/>
+        <ellipse cx="960" cy="96" rx="76" ry="26"/>
+        <ellipse cx="1015" cy="92" rx="48" ry="22"/>
+      </g>
+      <!-- Sanfte grüne Wiesenhügel -->
+      <ellipse cx="260" cy="430" rx="440" ry="220" fill="#86EFAC" opacity="0.52"/>
+      <ellipse cx="980" cy="540" rx="460" ry="250" fill="#4ADE80" opacity="0.45"/>
+      <ellipse cx="620" cy="770" rx="720" ry="180" fill="#34B368" opacity="0.48"/>
+      <!-- Büsche & kleine Wiesenblumen an den Rändern -->
+      <g fill="#229954" opacity="0.55">
+        <circle cx="62" cy="690" r="56"/>
+        <circle cx="118" cy="722" r="38"/>
+        <circle cx="1138" cy="680" r="62"/>
+        <circle cx="1076" cy="718" r="40"/>
+      </g>
+      <!-- Kleine Gänseblümchen-Tupfer -->
+      <g opacity="0.72">
+        <circle cx="88" cy="510" r="8" fill="#FFFFFF"/>
+        <circle cx="88" cy="510" r="3.5" fill="#FACC15"/>
+        <circle cx="1120" cy="460" r="8" fill="#FFFFFF"/>
+        <circle cx="1120" cy="460" r="3.5" fill="#FACC15"/>
+        <circle cx="155" cy="650" r="7" fill="#FBCFE8"/>
+        <circle cx="155" cy="650" r="3" fill="#FDE047"/>
+        <circle cx="1040" cy="630" r="7" fill="#FFFFFF"/>
+        <circle cx="1040" cy="630" r="3" fill="#FACC15"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <!-- Obere Leiste -->
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele" style="text-decoration:none">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🌱</span>
+          <span id="level-name">Stufe 1 · Zahlen bis 5</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <!-- Ziel-Karte (Mobil oben, Desktop oben rechts) -->
+      <section class="target-zone" aria-label="Rechenziel">
+        <div class="target-card">
+          <div id="target-avatar" class="target-avatar" aria-hidden="true"></div>
+          <div class="target-copy">
+            <span class="target-kicker">Finde alles mit</span>
+            <div class="target-main-row">
+              <strong id="target-number" class="target-number">= 5</strong>
+              <span id="remaining-label" class="remaining-pill">Noch 5 leckere Felder!</span>
+            </div>
+          </div>
+          <div id="hearts-row" class="hearts-row hidden" aria-label="Herzen"></div>
+        </div>
+      </section>
+
+      <!-- 5x4 Wiesen-Spielfeld -->
+      <section class="board-zone" aria-label="Wiesen-Spielfeld">
+        <div class="garden-frame">
+          <div class="meadow-surface">
+            <div id="meadow-grid" class="meadow-grid" role="grid" aria-label="Rechenfelder 5 mal 4"></div>
+            <div id="actors-layer" class="actors-layer" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Steuerung & Modus (Mobil unten, Desktop unten rechts) -->
+      <section class="controls-zone" aria-label="Steuerung">
+        <div class="control-card">
+          <div id="status-pill" class="status-bubble" aria-live="polite">
+            Tippe auf alle Felder, die zusammen genau die Zielzahl ergeben!
+          </div>
+
+          <div class="mode-toggle" role="group" aria-label="Spielmodus">
+            <button id="btn-mode-calm" class="mode-pill is-active" type="button" aria-pressed="true">
+              <span>🌿</span> Entspannt
+            </button>
+            <button id="btn-mode-beetle" class="mode-pill" type="button" aria-pressed="false">
+              <span>🐞</span> Mit Käfer
+            </button>
+          </div>
+
+          <div class="controls-grid">
+            <button id="btn-hint" class="action-btn btn-hint" type="button">
+              <span>💡</span> Tipp
+            </button>
+            <button id="btn-reset" class="action-btn btn-reset" type="button">
+              <span>🔄</span> Neu
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Zahlenfresser!</h1>
+          <p class="modal-subtitle">Hilf Mampfi, alle passenden Rechenaufgaben zu futtern!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">👾</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es einen Garten-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

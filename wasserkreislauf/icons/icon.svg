@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="65%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Meer unten -->
+  <path d="M0,368 Q128,332 256,368 T512,368 L512,512 L0,512 Z" fill="#0C4A6E" opacity="0.45"/>
+  <!-- Sonne oben links -->
+  <g transform="translate(154 148)">
+    <g stroke="#FDE047" stroke-width="14" stroke-linecap="round">
+      <line x1="0" y1="-78" x2="0" y2="-58"/>
+      <line x1="0" y1="58" x2="0" y2="78"/>
+      <line x1="-78" y1="0" x2="-58" y2="0"/>
+      <line x1="58" y1="0" x2="78" y2="0"/>
+      <line x1="-55" y1="-55" x2="-41" y2="-41"/>
+      <line x1="41" y1="41" x2="55" y2="55"/>
+      <line x1="55" y1="-55" x2="41" y2="-41"/>
+      <line x1="-41" y1="41" x2="-55" y2="55"/>
+    </g>
+    <circle r="46" fill="#FACC15" stroke="#F59E0B" stroke-width="8"/>
+  </g>
+  <!-- Wolke oben rechts -->
+  <path d="M214,250 Q192,250 192,226 Q192,200 220,196 Q234,154 282,158 Q308,132 348,148 Q386,144 400,180 Q432,184 432,216 Q432,250 400,250 Z" fill="#FFFFFF" stroke="#E0F2FE" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Süßer großer Wassertropfen -->
+  <g transform="translate(274 344)">
+    <path d="M0,-66 C36,-14 62,18 62,48 C62,84 34,110 0,110 C-34,110 -62,84 -62,48 C-62,18 -36,-14 0,-66 Z" fill="url(#drop)" stroke="#FFFFFF" stroke-width="10"/>
+    <circle cx="-18" cy="40" r="6" fill="#0C4A6E"/>
+    <circle cx="18" cy="40" r="6" fill="#0C4A6E"/>
+    <path d="M-14,62 Q0,75 14,62" fill="none" stroke="#0C4A6E" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="-24" cy="14" rx="8" ry="16" fill="#FFFFFF" opacity="0.5" transform="rotate(24 -24 14)"/>
+  </g>
+  <!-- Kreislauf-Pfeile -->
+  <path d="M110,336 Q96,264 134,226" fill="none" stroke="#FEF08A" stroke-width="12" stroke-linecap="round"/>
+  <polygon points="146,214 118,220 138,242" fill="#FEF08A"/>
+</svg>

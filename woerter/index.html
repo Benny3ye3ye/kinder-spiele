@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wörter-Kiste!</title>
+  <meta name="description" content="Spielerisch lesen und schreiben lernen mit bunten Holz-Buchstaben und liebevollen Bildern – für Vorschule und 1. Klasse." />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wörter-Kiste" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sonnige Bilderbuch-Kulisse im Hintergrund -->
+  <div class="story-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="story-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#BEE6FF"/>
+          <stop offset="48%" stop-color="#FFF5DC"/>
+          <stop offset="100%" stop-color="#FFE4B8"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#story-sky)"/>
+      <!-- Warme Sonne -->
+      <circle cx="1050" cy="130" r="88" fill="#FFE082" opacity="0.55"/>
+      <circle cx="1050" cy="130" r="56" fill="#FFD54F" opacity="0.72"/>
+      <!-- Sanfte Wolken -->
+      <g fill="#FFFFFF" opacity="0.72">
+        <ellipse cx="210" cy="128" rx="88" ry="34"/>
+        <circle cx="176" cy="112" r="32"/>
+        <circle cx="228" cy="108" r="36"/>
+        <ellipse cx="670" cy="96" rx="76" ry="26"/>
+        <circle cx="646" cy="84" r="24"/>
+        <circle cx="690" cy="86" r="28"/>
+      </g>
+      <!-- Sanfte Bilderbuch-Hügel unten -->
+      <path d="M0 680 Q280 590 610 660 T1200 630 L1200 800 L0 800 Z" fill="#F8D296" opacity="0.55"/>
+      <path d="M0 720 Q360 650 760 715 T1200 695 L1200 800 L0 800 Z" fill="#EFC07B" opacity="0.48"/>
+      <!-- Kleine dekorative Sternchen -->
+      <g fill="#F59E0B" opacity="0.28">
+        <circle cx="110" cy="280" r="7"/>
+        <circle cx="1110" cy="340" r="8"/>
+        <circle cx="135" cy="540" r="6"/>
+        <circle cx="1065" cy="560" r="7"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <!-- Obere Leiste -->
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele" style="text-decoration:none">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">✏️</span>
+          <span id="level-name">Stufe 1 · Anfangsbuchstabe</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <!-- Linke / Obere Bilderbuch-Tafel: Bild + Buchstaben-Leiste -->
+      <section class="board-zone" aria-label="Wort-Tafel">
+        <div class="storybook-board">
+          <button id="picture-btn" class="picture-card" type="button" aria-label="Wort vorlesen">
+            <div id="word-picture" class="word-picture"></div>
+            <span class="picture-speaker-badge" aria-hidden="true">
+              <svg class="ui-svg-icon" viewBox="0 0 24 24">
+                <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+                <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </button>
+
+          <div class="word-rail">
+            <div id="word-slots" class="word-slots" role="group" aria-label="Wort-Felder"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rechte / Untere Steuer- & Buchstaben-Kiste -->
+      <section class="panel-zone" aria-label="Buchstaben-Kiste">
+        <div class="control-card">
+          <div id="status-pill" class="status-bubble" aria-live="polite">
+            Schau dir das Bild an! Welcher Buchstabe passt ganz vorne?
+          </div>
+
+          <div class="tray-wrapper">
+            <div class="tray-header">
+              <span class="tray-label">Buchstaben-Kiste</span>
+              <span id="word-counter" class="tray-counter">Wort 1 von 5</span>
+            </div>
+            <div id="letter-tray" class="letter-tray" role="group" aria-label="Buchstaben-Kacheln"></div>
+          </div>
+
+          <div class="controls-grid">
+            <button id="btn-speak" class="action-btn btn-speak" type="button" aria-label="Wort vorlesen">
+              <svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+                <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span class="action-label">Vorlesen</span>
+            </button>
+            <button id="btn-case" class="action-btn btn-case" type="button" aria-label="Groß- oder Kleinschreibung wechseln" aria-pressed="false">
+              <span id="case-badge" class="case-pill">ABC</span>
+              <span class="action-label case-sub">/ Abc</span>
+            </button>
+            <button id="btn-hint" class="action-btn btn-hint" type="button" aria-label="Tipp anzeigen">
+              <span>💡</span>
+              <span class="action-label">Tipp</span>
+            </button>
+            <button id="btn-reset" class="action-btn btn-reset" type="button" aria-label="Buchstaben zurücklegen" disabled>
+              <span>🔄</span>
+              <span class="action-label">Neu</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Wörter-Kiste!</h1>
+          <p class="modal-subtitle">Entdecke Buchstaben und baue Wörter mit bunten Holzkacheln!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">✏️</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Juhu! Du hast den Stift-Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es einen neuen Lese-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wasserkreislauf!</title>
+  <meta name="description" content="Entdecke den Wasserkreislauf mit Sonne, Regenwolke, Wasserwerk, Pingo und Kläranlage – 6 liebevolle Stufen für Kinder ab 6 Jahren." />
+  <meta name="theme-color" content="#0284C7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wasserkreislauf" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Himmel- & Wiesen-Bilderbuch-Kulisse -->
+  <div class="storybook-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bg-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="55%" stop-color="#BAE6FD"/>
+          <stop offset="100%" stop-color="#ECFCCB"/>
+        </linearGradient>
+        <radialGradient id="bg-sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#bg-sky)"/>
+      <circle cx="170" cy="110" r="210" fill="url(#bg-sun-glow)"/>
+      <g fill="#FFFFFF" opacity="0.65">
+        <path d="M90,145 Q118,108 164,120 Q192,90 236,114 Q270,114 282,145 Z"/>
+        <path d="M890,170 Q916,138 958,148 Q986,120 1024,142 Q1054,142 1064,170 Z"/>
+        <path d="M530,96 Q550,74 580,82 Q602,62 630,78 Q652,78 660,96 Z"/>
+      </g>
+      <path d="M-40,680 Q280,580 620,665 Q940,740 1240,635 L1240,840 L-40,840 Z" fill="#86EFAC" opacity="0.75"/>
+      <path d="M-40,735 Q390,655 780,725 Q1060,775 1240,715 L1240,840 L-40,840 Z" fill="#4ADE80" opacity="0.58"/>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">☀️</span>
+          <span id="level-name">Stufe 1 · Regen machen</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <section class="scene-zone" aria-label="Interaktive Wasserkreislauf-Landschaft">
+        <div class="scene-frame">
+          <svg id="watercycle-svg" class="scene-svg" viewBox="0 0 960 520" role="img" aria-label="Interaktive Wasserkreislauf-Landschaft mit Sonne, Wolke, Fluss, Pumpe, Wasserturm, Haus und Kläranlage">
+            <defs>
+              <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="58%" stop-color="#BAE6FD"/>
+                <stop offset="100%" stop-color="#E0F2FE"/>
+              </linearGradient>
+              <linearGradient id="sea-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0EA5E9"/>
+                <stop offset="100%" stop-color="#0369A1"/>
+              </linearGradient>
+              <linearGradient id="meadow-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#86EFAC"/>
+                <stop offset="100%" stop-color="#22C55E"/>
+              </linearGradient>
+              <linearGradient id="hill-back" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4ADE80"/>
+                <stop offset="100%" stop-color="#16A34A"/>
+              </linearGradient>
+              <linearGradient id="mountain-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#94A3B8"/>
+                <stop offset="100%" stop-color="#64748B"/>
+              </linearGradient>
+              <linearGradient id="water-fresh" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+              <linearGradient id="water-waste" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A8A29E"/>
+                <stop offset="100%" stop-color="#78716C"/>
+              </linearGradient>
+              <clipPath id="clip-tower">
+                <rect x="572" y="182" width="66" height="62" rx="10"/>
+              </clipPath>
+              <clipPath id="clip-dam">
+                <path d="M322,316 L464,316 L464,386 L310,386 Z"/>
+              </clipPath>
+              <clipPath id="clip-clarifier">
+                <ellipse cx="834" cy="422" rx="54" ry="18"/>
+              </clipPath>
+            </defs>
+
+            <!-- Himmel -->
+            <rect width="960" height="520" fill="url(#scene-sky)"/>
+
+            <!-- Ferne Berge -->
+            <polygon points="245,350 355,152 465,350" fill="url(#mountain-grad)"/>
+            <polygon points="355,152 325,205 344,198 357,210 370,196 385,205" fill="#F8FAFC"/>
+            <polygon points="370,350 470,178 585,350" fill="#788EA6"/>
+            <polygon points="470,178 446,220 462,213 474,225 487,214 498,222" fill="#F1F5F9"/>
+
+            <!-- Hintere Hügel & Wiesen -->
+            <path d="M210,375 Q340,305 520,335 Q730,300 960,330 L960,520 L210,520 Z" fill="url(#hill-back)"/>
+            <path d="M215,392 Q420,350 645,368 Q815,360 960,382 L960,520 L215,520 Z" fill="url(#meadow-grad)"/>
+
+            <!-- Kleine Bäume für Bilderbuch-Flair -->
+            <g aria-hidden="true">
+              <rect x="655" y="314" width="8" height="24" rx="3" fill="#92400E"/>
+              <circle cx="659" cy="306" r="16" fill="#15803D"/>
+              <circle cx="653" cy="300" r="10" fill="#22C55E"/>
+              <rect x="888" y="308" width="9" height="26" rx="3" fill="#92400E"/>
+              <circle cx="892" cy="298" r="18" fill="#15803D"/>
+              <circle cx="898" cy="293" r="11" fill="#22C55E"/>
+              <rect x="280" y="330" width="7" height="20" rx="3" fill="#92400E"/>
+              <circle cx="283" cy="322" r="13" fill="#16A34A"/>
+            </g>
+
+            <!-- MEER (links) -->
+            <g id="scene-sea">
+              <path d="M0,382 Q65,372 135,382 Q205,392 272,380 L285,520 L0,520 Z" fill="url(#sea-grad)"/>
+              <path class="sea-wave" d="M18,412 Q45,404 72,412 T126,412 T180,412 T234,412" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+              <path class="sea-wave wave-2" d="M32,448 Q62,440 92,448 T152,448 T212,448" fill="none" stroke="#BAE6FD" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+              <!-- Kleines Segelboot auf dem Meer -->
+              <g class="mini-boat" transform="translate(88 370)">
+                <path d="M-24,6 L24,6 L16,18 L-16,18 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/>
+                <line x1="0" y1="6" x2="0" y2="-22" stroke="#78350F" stroke-width="3"/>
+                <polygon points="2,-20 20,2 2,2" fill="#FFFBEB"/>
+                <polygon points="-2,-15 -14,2 -2,2" fill="#FDE047"/>
+              </g>
+            </g>
+
+            <!-- BERGFLUSS & STAUSEE -->
+            <g id="scene-river">
+              <!-- Flussbett (trocken sichtbar bei Dürre) -->
+              <path d="M405,232 Q395,274 375,305 Q352,334 390,360" fill="none" stroke="#D6D3D1" stroke-width="20" stroke-linecap="round"/>
+              <!-- Fließender Bergfluss -->
+              <path id="river-stream" d="M405,232 Q395,274 375,305 Q352,334 390,360" fill="none" stroke="#38BDF8" stroke-width="15" stroke-linecap="round" opacity="0.35"/>
+              <path id="river-flow-dashes" class="flow-dashes" d="M405,232 Q395,274 375,305 Q352,334 390,360" fill="none" stroke="#E0F2FE" stroke-width="4" stroke-dasharray="10 14" stroke-linecap="round" opacity="0"/>
+
+              <!-- Stausee-Becken -->
+              <path d="M312,350 Q385,332 464,344 L464,386 L310,386 Z" fill="#D6D3D1" stroke="#94A3B8" stroke-width="3"/>
+              <g clip-path="url(#clip-dam)">
+                <rect id="dam-water" x="308" y="372" width="160" height="72" fill="url(#water-fresh)"/>
+                <path id="dam-shine" d="M324,376 Q360,372 396,376 T456,376" fill="none" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+              </g>
+              <!-- Staumauer -->
+              <path d="M454,328 L476,328 L482,390 L454,390 Z" fill="#CBD5E1" stroke="#64748B" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Anzeige Stausee-Stand -->
+              <g id="dam-badge" transform="translate(386 404)">
+                <rect x="-46" y="-12" width="92" height="22" rx="11" fill="rgba(255,255,255,0.92)" stroke="#0284C7" stroke-width="2"/>
+                <text id="dam-badge-text" x="0" y="3" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0369A1">Stausee 25%</text>
+              </g>
+            </g>
+
+            <!-- ROHRLEITUNGEN (Pumpe -> Wasserturm -> Haus -> Kläranlage -> Meer) -->
+            <g id="scene-pipes">
+              <!-- Rohr: Stausee -> Pumpe -> Wasserturm -->
+              <path d="M474,366 L520,366 L520,300 L592,300 L592,248" fill="none" stroke="#94A3B8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="pipe-pump-fill" d="M474,366 L520,366 L520,300 L592,300 L592,248" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
+              <path id="pipe-pump-flow" class="flow-dashes" d="M474,366 L520,366 L520,300 L592,300 L592,248" fill="none" stroke="#E0F2FE" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" opacity="0"/>
+
+              <!-- Rohr: Wasserturm -> Haus -->
+              <path d="M624,248 L624,296 L706,296" fill="none" stroke="#94A3B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="pipe-house-fill" d="M624,248 L624,296 L706,296" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
+              <path id="pipe-house-flow" class="flow-dashes" d="M624,248 L624,296 L706,296" fill="none" stroke="#E0F2FE" stroke-width="3.5" stroke-dasharray="9 11" stroke-linecap="round" opacity="0"/>
+
+              <!-- Abwasser-Rohr: Haus -> Kläranlage -->
+              <path d="M776,356 L776,406 L802,406" fill="none" stroke="#94A3B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="pipe-waste-fill" d="M776,356 L776,406 L802,406" fill="none" stroke="#A8A29E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/>
+              <path id="pipe-waste-flow" class="flow-dashes" d="M776,356 L776,406 L802,406" fill="none" stroke="#FEF08A" stroke-width="3.5" stroke-dasharray="8 10" stroke-linecap="round" opacity="0"/>
+
+              <!-- Rücklauf-Rohr: Kläranlage -> zurück ins Meer -->
+              <path d="M780,452 L720,478 L252,478" fill="none" stroke="#64748B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="pipe-return-fill" d="M780,452 L720,478 L252,478" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
+              <path id="pipe-return-flow" class="flow-dashes reverse-flow" d="M780,452 L720,478 L252,478" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="12 14" stroke-linecap="round" opacity="0"/>
+            </g>
+
+            <!-- WASSERTURM -->
+            <g id="water-tower">
+              <!-- Stelzen -->
+              <line x1="582" y1="246" x2="572" y2="338" stroke="#64748B" stroke-width="7" stroke-linecap="round"/>
+              <line x1="628" y1="246" x2="638" y2="338" stroke="#64748B" stroke-width="7" stroke-linecap="round"/>
+              <line x1="576" y1="296" x2="634" y2="296" stroke="#94A3B8" stroke-width="5"/>
+              <!-- Tankgehäuse -->
+              <rect x="566" y="176" width="78" height="74" rx="14" fill="#F8FAFC" stroke="#475569" stroke-width="4"/>
+              <g clip-path="url(#clip-tower)">
+                <rect id="tower-water" x="570" y="246" width="70" height="68" fill="url(#water-fresh)"/>
+                <ellipse id="tower-water-top" cx="605" cy="246" rx="35" ry="5" fill="#7DD3FC" opacity="0.8"/>
+              </g>
+              <!-- Dach -->
+              <path d="M558,178 L605,146 L652,178 Z" fill="#0284C7" stroke="#0369A1" stroke-width="3.5" stroke-linejoin="round"/>
+              <text x="605" y="170" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">TURM</text>
+            </g>
+
+            <!-- EFFEKTE: WASSERDAMPF ÜBER DEM MEER -->
+            <g id="fx-vapor" class="fx-layer" opacity="0" aria-hidden="true">
+              <path class="vapor-wisp w1" d="M62,366 Q50,340 66,314 Q82,288 64,260" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+              <path class="vapor-wisp w2" d="M126,368 Q140,338 122,308 Q106,278 128,248" fill="none" stroke="#E0F2FE" stroke-width="6" stroke-linecap="round"/>
+              <path class="vapor-wisp w3" d="M190,364 Q176,336 194,306 Q210,278 192,250" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- STATION 1: SONNE -->
+            <g id="station-sun" class="svg-station" data-action="sun" role="button" tabindex="0" aria-label="Sonne antippen">
+              <circle class="station-ring" cx="118" cy="96" r="64"/>
+              <g class="sun-rays" transform="translate(118 96)">
+                <g stroke="#F59E0B" stroke-width="8" stroke-linecap="round">
+                  <line x1="0" y1="-58" x2="0" y2="-45"/>
+                  <line x1="0" y1="45" x2="0" y2="58"/>
+                  <line x1="-58" y1="0" x2="-45" y2="0"/>
+                  <line x1="45" y1="0" x2="58" y2="0"/>
+                  <line x1="-41" y1="-41" x2="-31" y2="-31"/>
+                  <line x1="31" y1="31" x2="41" y2="41"/>
+                  <line x1="41" y1="-41" x2="31" y2="-31"/>
+                  <line x1="-31" y1="31" x2="-41" y2="41"/>
+                </g>
+              </g>
+              <circle cx="118" cy="96" r="37" fill="#FACC15" stroke="#D97706" stroke-width="4.5"/>
+              <circle cx="106" cy="91" r="4" fill="#78350F"/>
+              <circle cx="130" cy="91" r="4" fill="#78350F"/>
+              <circle cx="99" cy="100" r="4.5" fill="#FB923C" opacity="0.55"/>
+              <circle cx="137" cy="100" r="4.5" fill="#FB923C" opacity="0.55"/>
+              <path d="M106,105 Q118,116 130,105" fill="none" stroke="#78350F" stroke-width="3.8" stroke-linecap="round"/>
+              <g transform="translate(118 166)">
+                <rect x="-36" y="-12" width="72" height="23" rx="11.5" fill="rgba(255,255,255,0.94)" stroke="#F59E0B" stroke-width="2.2"/>
+                <text x="0" y="4" text-anchor="middle" font-size="12.5" font-weight="900" fill="#92400E">1. Sonne</text>
+              </g>
+              <circle class="station-hit" cx="118" cy="104" r="72"/>
+            </g>
+
+            <!-- STATION 2: REGENWOLKE -->
+            <g id="station-cloud" class="svg-station cloud-mover" data-action="cloud" role="button" tabindex="0" aria-label="Regenwolke antippen">
+              <circle class="station-ring" cx="275" cy="112" r="70"/>
+              <!-- Regentropfen (erscheinen beim Regnen) -->
+              <g id="fx-rain" class="fx-layer" opacity="0" aria-hidden="true">
+                <path class="rain-drop d1" d="M236,154 L231,174" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+                <path class="rain-drop d2" d="M262,158 L257,178" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round"/>
+                <path class="rain-drop d3" d="M288,154 L283,174" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+                <path class="rain-drop d4" d="M312,158 L307,178" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round"/>
+                <path class="rain-drop d2" d="M248,184 L243,204" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round"/>
+                <path class="rain-drop d4" d="M276,188 L271,208" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round"/>
+                <path class="rain-drop d1" d="M300,184 L295,204" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round"/>
+              </g>
+              <!-- Wolkenkörper -->
+              <path id="cloud-body" d="M216,136 Q204,136 204,122 Q204,106 220,104 Q228,80 256,82 Q272,66 296,76 Q318,74 326,96 Q344,98 344,118 Q344,136 326,136 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round"/>
+              <!-- Freundliches Wolkengesicht -->
+              <circle cx="260" cy="112" r="3.5" fill="#334155"/>
+              <circle cx="288" cy="112" r="3.5" fill="#334155"/>
+              <path d="M266,122 Q274,129 282,122" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+              <!-- Tropfen-Indikator wenn voll -->
+              <g id="cloud-ready-badge" opacity="0" transform="translate(324 80)">
+                <circle r="15" fill="#0284C7" stroke="#FFFFFF" stroke-width="3"/>
+                <text x="0" y="5" text-anchor="middle" font-size="14">💧</text>
+              </g>
+              <g transform="translate(274 156)">
+                <rect x="-40" y="-11" width="80" height="22" rx="11" fill="rgba(255,255,255,0.94)" stroke="#0284C7" stroke-width="2.2"/>
+                <text x="0" y="4" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0369A1">2. Wolke</text>
+              </g>
+              <rect class="station-hit" x="196" y="60" width="158" height="114" rx="28"/>
+            </g>
+
+            <!-- STATION 3: WASSERWERK / PUMPE -->
+            <g id="station-pump" class="svg-station" data-action="pump" role="button" tabindex="0" aria-label="Wasserwerk und Pumpe antippen">
+              <circle class="station-ring" cx="520" cy="364" r="56"/>
+              <!-- Pumpenhäuschen -->
+              <rect x="484" y="330" width="72" height="58" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+              <path d="M478,332 L520,306 L562,332 Z" fill="#0284C7" stroke="#0369A1" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- Zahnrad -->
+              <g id="pump-gear" class="pump-gear" transform="translate(520 359)">
+                <circle r="15" fill="#38BDF8" stroke="#0369A1" stroke-width="4"/>
+                <g stroke="#0369A1" stroke-width="5" stroke-linecap="round">
+                  <line x1="0" y1="-20" x2="0" y2="-13"/>
+                  <line x1="0" y1="13" x2="0" y2="20"/>
+                  <line x1="-20" y1="0" x2="-13" y2="0"/>
+                  <line x1="13" y1="0" x2="20" y2="0"/>
+                  <line x1="-14" y1="-14" x2="-9" y2="-9"/>
+                  <line x1="9" y1="9" x2="14" y2="14"/>
+                  <line x1="14" y1="-14" x2="9" y2="-9"/>
+                  <line x1="-9" y1="9" x2="-14" y2="14"/>
+                </g>
+                <circle r="5" fill="#FFFBEB"/>
+              </g>
+              <g transform="translate(520 408)">
+                <rect x="-42" y="-11" width="84" height="22" rx="11" fill="rgba(255,255,255,0.94)" stroke="#D97706" stroke-width="2.2"/>
+                <text x="0" y="4" text-anchor="middle" font-size="12.5" font-weight="900" fill="#92400E">3. Pumpe</text>
+              </g>
+              <rect class="station-hit" x="468" y="302" width="106" height="122" rx="22"/>
+            </g>
+
+            <!-- STATION 4: PINGOS HAUS & DUSCHE -->
+            <g id="station-house" class="svg-station" data-action="house" role="button" tabindex="0" aria-label="Pingos Haus und Dusche antippen">
+              <circle class="station-ring" cx="776" cy="276" r="82"/>
+              <!-- Hauswand -->
+              <rect x="706" y="242" width="140" height="114" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="4"/>
+              <!-- Rotes Dach -->
+              <path d="M692,248 L776,184 L860,248 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="4" stroke-linejoin="round"/>
+              <!-- Badezimmer-Fenster (Querschnitt) -->
+              <rect x="722" y="256" width="108" height="86" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="3.5"/>
+              <!-- Duschkopf -->
+              <path d="M722,276 L748,276 L758,284" fill="none" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+              <ellipse cx="760" cy="285" rx="9" ry="4.5" fill="#94A3B8" stroke="#475569" stroke-width="2" transform="rotate(24 760 285)"/>
+
+              <!-- Effekt: Duschwasser & Seifenblasen -->
+              <g id="fx-shower" class="fx-layer" opacity="0" aria-hidden="true">
+                <line class="shower-drop" x1="758" y1="292" x2="768" y2="314" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>
+                <line class="shower-drop" x1="766" y1="290" x2="778" y2="312" stroke="#38BDF8" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>
+                <line class="shower-drop" x1="752" y1="295" x2="758" y2="318" stroke="#0284C7" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>
+                <circle class="bubble b1" cx="798" cy="280" r="7" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity="0.9"/>
+                <circle class="bubble b2" cx="812" cy="296" r="5" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.8" opacity="0.9"/>
+                <circle class="bubble b3" cx="788" cy="268" r="5.5" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.8" opacity="0.9"/>
+              </g>
+
+              <!-- Süßer Pinguin Pingo in der Wanne -->
+              <g id="pingo" transform="translate(784 316)">
+                <!-- Körper -->
+                <ellipse cx="0" cy="-2" rx="17" ry="20" fill="#1E293B"/>
+                <ellipse cx="0" cy="2" rx="11" ry="14" fill="#FFFFFF"/>
+                <!-- Augen -->
+                <circle cx="-5.5" cy="-10" r="2.6" fill="#FFFFFF"/>
+                <circle cx="5.5" cy="-10" r="2.6" fill="#FFFFFF"/>
+                <circle cx="-5.5" cy="-10" r="1.3" fill="#0F172A"/>
+                <circle cx="5.5" cy="-10" r="1.3" fill="#0F172A"/>
+                <!-- Schnabel -->
+                <polygon points="-4,-5 4,-5 0,0" fill="#F97316"/>
+                <!-- Flügel -->
+                <ellipse cx="-16" cy="0" rx="5" ry="10" fill="#1E293B" transform="rotate(20 -16 0)"/>
+                <ellipse cx="16" cy="0" rx="5" ry="10" fill="#1E293B" transform="rotate(-20 16 0)"/>
+                <!-- Badewanne -->
+                <path d="M-28,6 L28,6 L22,22 L-22,22 Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="3" stroke-linejoin="round"/>
+              </g>
+
+              <g transform="translate(776 370)">
+                <rect x="-44" y="-11" width="88" height="22" rx="11" fill="rgba(255,255,255,0.94)" stroke="#EF4444" stroke-width="2.2"/>
+                <text x="0" y="4" text-anchor="middle" font-size="12.5" font-weight="900" fill="#B91C1C">4. Dusche</text>
+              </g>
+              <rect class="station-hit" x="694" y="182" width="164" height="198" rx="26"/>
+            </g>
+
+            <!-- STATION 5: KLÄRANLAGE -->
+            <g id="station-treatment" class="svg-station" data-action="treatment" role="button" tabindex="0" aria-label="Kläranlage antippen">
+              <circle class="station-ring" cx="834" cy="436" r="68"/>
+              <!-- Gebäude & Klärbecken -->
+              <rect x="768" y="394" width="132" height="66" rx="16" fill="#F8FAFC" stroke="#475569" stroke-width="4"/>
+              <ellipse cx="834" cy="422" rx="54" ry="18" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
+              <g clip-path="url(#clip-clarifier)">
+                <rect id="clarifier-water" x="776" y="402" width="116" height="42" fill="#38BDF8" opacity="0.45"/>
+              </g>
+              <!-- Rührarm -->
+              <line id="clarifier-arm" x1="834" y1="422" x2="880" y2="422" stroke="#0F766E" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="834" cy="422" r="7" fill="#14B8A6" stroke="#0F766E" stroke-width="2.5"/>
+              <!-- Glitzer-Sterne wenn sauber -->
+              <g id="fx-clean" class="fx-layer" opacity="0" aria-hidden="true">
+                <text x="786" y="408" font-size="18">✨</text>
+                <text x="866" y="406" font-size="18">✨</text>
+                <text x="826" y="394" font-size="16">💧</text>
+              </g>
+              <g transform="translate(834 478)">
+                <rect x="-54" y="-11" width="108" height="22" rx="11" fill="rgba(255,255,255,0.94)" stroke="#0D9488" stroke-width="2.2"/>
+                <text x="0" y="4" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0F766E">5. Kläranlage</text>
+              </g>
+              <rect class="station-hit" x="758" y="384" width="152" height="108" rx="24"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Untere Steuerleiste -->
+      <section class="toolbar-zone" aria-label="Stationen und Hilfen">
+        <div class="toolbar-card">
+          <div class="status-row">
+            <div id="mission-badge" class="left-badge" aria-live="polite">
+              <span>Zyklus</span>
+              <strong id="step-progress">0/2</strong>
+            </div>
+            <div id="status-pill" class="status-bubble" aria-live="polite">
+              Tippe auf die Sonne, damit Wasser aus dem Meer verdunstet!
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div id="station-buttons" class="station-buttons" role="group" aria-label="Stationen aktivieren">
+              <button class="station-btn" type="button" data-action="sun" aria-label="Sonne aktivieren">
+                <span class="station-emoji">☀️</span>
+                <span class="station-name">Sonne</span>
+              </button>
+              <button class="station-btn" type="button" data-action="cloud" aria-label="Regenwolke aktivieren">
+                <span class="station-emoji">🌧️</span>
+                <span class="station-name">Wolke</span>
+              </button>
+              <button class="station-btn" type="button" data-action="pump" aria-label="Wasserwerk aktivieren">
+                <span class="station-emoji">⚙️</span>
+                <span class="station-name">Pumpe</span>
+              </button>
+              <button class="station-btn" type="button" data-action="house" aria-label="Pingos Dusche aktivieren">
+                <span class="station-emoji">🚿</span>
+                <span class="station-name">Dusche</span>
+              </button>
+              <button class="station-btn" type="button" data-action="treatment" aria-label="Kläranlage aktivieren">
+                <span class="station-emoji">♻️</span>
+                <span class="station-name">Kläranlage</span>
+              </button>
+            </div>
+
+            <div class="tool-actions">
+              <button id="btn-hint" class="tool-btn btn-hint" type="button" aria-label="Tipp anzeigen">
+                <span>💡</span>
+                <span>Tipp</span>
+              </button>
+              <button id="btn-reset-round" class="tool-btn btn-reset" type="button" aria-label="Runde neu starten">
+                <span>🔄</span>
+                <span>Neu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Wasserkreislauf!</h1>
+          <p class="modal-subtitle">Entdecke, wie Wasser vom Meer in die Wolken, zu Pingo und sauber zurück ins Meer reist!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🌧️</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Super gemacht! Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es einen Wasser-Forscher-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

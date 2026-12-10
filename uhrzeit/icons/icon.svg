@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48B2FF"/>
+      <stop offset="65%" stop-color="#89D4FF"/>
+      <stop offset="100%" stop-color="#FFE29A"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFB74D"/>
+      <stop offset="100%" stop-color="#FF8A3D"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#1E3A5F" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Soft sun glow -->
+  <circle cx="406" cy="108" r="52" fill="#FFF3B0" opacity="0.9"/>
+  <circle cx="406" cy="108" r="36" fill="#FFD166"/>
+  <!-- Cute clouds -->
+  <g fill="#FFFFFF" opacity="0.82">
+    <circle cx="96" cy="116" r="28"/>
+    <circle cx="126" cy="110" r="34"/>
+    <circle cx="156" cy="120" r="24"/>
+    <rect x="92" y="114" width="66" height="30" rx="15"/>
+  </g>
+  <!-- Rolling hills -->
+  <path d="M0 398 Q140 340 280 392 T512 378 L512 512 L0 512 Z" fill="#6BCB77"/>
+  <path d="M0 434 Q180 388 350 436 T512 418 L512 512 L0 512 Z" fill="#4DBB63"/>
+  <!-- Clock body -->
+  <g filter="url(#shadow)">
+    <circle cx="256" cy="264" r="168" fill="url(#rim)"/>
+    <circle cx="256" cy="264" r="144" fill="#FFFDF7"/>
+  </g>
+  <!-- Hour dots -->
+  <g fill="#FF5A5F">
+    <circle cx="256" cy="144" r="11"/>
+    <circle cx="376" cy="264" r="11"/>
+    <circle cx="256" cy="384" r="11"/>
+    <circle cx="136" cy="264" r="11"/>
+  </g>
+  <g fill="#FFD166">
+    <circle cx="316" cy="160" r="7"/>
+    <circle cx="360" cy="204" r="7"/>
+    <circle cx="360" cy="324" r="7"/>
+    <circle cx="316" cy="368" r="7"/>
+    <circle cx="196" cy="368" r="7"/>
+    <circle cx="152" cy="324" r="7"/>
+    <circle cx="152" cy="204" r="7"/>
+    <circle cx="196" cy="160" r="7"/>
+  </g>
+  <!-- Cute smiling clock face eyes -->
+  <circle cx="222" cy="242" r="9" fill="#334155"/>
+  <circle cx="219" cy="239" r="3" fill="#FFFFFF"/>
+  <circle cx="290" cy="242" r="9" fill="#334155"/>
+  <circle cx="287" cy="239" r="3" fill="#FFFFFF"/>
+  <path d="M236 286 Q256 304 276 286" fill="none" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+  <!-- Minute hand (blue, pointing to 2 / 10 min) -->
+  <line x1="256" y1="264" x2="342" y2="214" stroke="#2D8CFF" stroke-width="16" stroke-linecap="round"/>
+  <!-- Hour hand (coral red, pointing to 10) -->
+  <line x1="256" y1="264" x2="192" y2="226" stroke="#FF5A5F" stroke-width="22" stroke-linecap="round"/>
+  <!-- Center cap -->
+  <circle cx="256" cy="264" r="18" fill="#FFB74D" stroke="#FFFFFF" stroke-width="5"/>
+</svg>

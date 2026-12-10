@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE8C8"/>
+      <stop offset="100%" stop-color="#E4B87E"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#5C3A1A" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#FFFDF7" stroke-width="14" opacity="0.88"/>
+  <!-- Klassisches 4x4 Tangram-Quadrat in warmen Holzfarben -->
+  <g transform="translate(86, 86)" filter="url(#sh)" stroke="#FFFDF7" stroke-width="8" stroke-linejoin="round">
+    <!-- Großes Dreieck oben (Koralle) -->
+    <polygon points="0,0 340,0 170,170" fill="#FF6B6B"/>
+    <!-- Großes Dreieck links (Sonnengelb) -->
+    <polygon points="0,0 0,340 170,170" fill="#FFB703"/>
+    <!-- Parallelogramm rechts-oben (Lavendel) -->
+    <polygon points="340,0 340,170 255,255 255,85" fill="#A78BFA"/>
+    <!-- Kleines Dreieck Mitte-rechts (Orange) -->
+    <polygon points="170,170 255,85 255,255" fill="#FB923C"/>
+    <!-- Quadrat Mitte-unten (Mintgrün) -->
+    <polygon points="170,170 255,255 170,340 85,255" fill="#34D399"/>
+    <!-- Kleines Dreieck unten-links (Rosa) -->
+    <polygon points="0,340 170,340 85,255" fill="#F472B6"/>
+    <!-- Mittleres Dreieck unten-rechts (Himmelblau) -->
+    <polygon points="340,170 340,340 170,340" fill="#38BDF8"/>
+  </g>
+</svg>

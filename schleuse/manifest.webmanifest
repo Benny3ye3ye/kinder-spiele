@@ -1,0 +1,32 @@
+{
+  "name": "Kanalschleuse!",
+  "short_name": "Kanalschleuse",
+  "description": "Steuere Tore, Ventile und Wasserstand, um Boote sicher bergauf und bergab durch die Kanalschleuse zu bringen – 6 Stufen für Kinder ab 6 Jahren.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#BAE6FD",
+  "theme_color": "#0369A1",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

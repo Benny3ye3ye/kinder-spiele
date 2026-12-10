@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Formen-Zauber!</title>
+  <meta name="description" content="Lege bunte Holz-Tangram-Teile zu Häusern, Tieren, Raketen und Burgen zusammen – inspiriert von GCompris." />
+  <meta name="theme-color" content="#E2B47A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Formen-Zauber" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Warmer Basteltisch / Holzwerkstatt-Hintergrund -->
+  <div class="workshop-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="wood-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F6DFC0"/>
+          <stop offset="55%" stop-color="#EBC89A"/>
+          <stop offset="100%" stop-color="#DFB17B"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#wood-grad)"/>
+      <!-- Sanfte Holzmaserung -->
+      <g fill="none" stroke="#C99257" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round">
+        <path d="M-40 110 Q 320 82, 680 120 T 1260 100"/>
+        <path d="M-40 265 Q 290 295, 650 250 T 1260 275"/>
+        <path d="M-40 435 Q 350 405, 720 445 T 1260 420"/>
+        <path d="M-40 610 Q 280 645, 640 595 T 1260 625"/>
+        <path d="M-40 740 Q 380 715, 780 755 T 1260 730"/>
+      </g>
+      <!-- Warme Sonnenflecken auf dem Basteltisch -->
+      <ellipse cx="210" cy="150" rx="260" ry="130" fill="#FFF4DE" opacity="0.42"/>
+      <ellipse cx="1010" cy="670" rx="280" ry="140" fill="#C98D4E" opacity="0.2"/>
+      <!-- Zarte dekorative Holz-Formen in den Ecken -->
+      <g opacity="0.24">
+        <polygon points="48,68 92,68 70,32" fill="#FF6B6B"/>
+        <rect x="1118" y="54" width="32" height="32" rx="4" transform="rotate(20 1134 70)" fill="#34D399"/>
+        <polygon points="42,748 84,748 63,712" transform="rotate(-18 63 730)" fill="#38BDF8"/>
+        <polygon points="1110,736 1152,736 1164,714 1122,714" fill="#A78BFA"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <!-- Obere Leiste (identisches Design & 2-reihiges Mobile-Layout) -->
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele" style="text-decoration:none">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🏠</span>
+          <span id="level-name">Stufe 1 · Erste Formen</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Haupt-Spielfläche: Bastelbrett + Werkzeugleiste -->
+    <main class="play-stage">
+      <section class="board-zone" aria-label="Tangram-Bastelbrett">
+        <div class="craft-board">
+          <svg id="tangram-svg" class="tangram-svg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Tangram-Teile verschieben und drehen"></svg>
+        </div>
+      </section>
+
+      <section class="dock-zone" aria-label="Steuerung">
+        <div class="control-dock">
+          <div class="figure-info">
+            <div class="figure-badge" aria-live="polite">
+              <span id="figure-emoji" class="figure-emoji">🏠</span>
+              <span id="figure-title" class="figure-title">Häuschen</span>
+              <span id="pieces-counter" class="pieces-counter">0/3</span>
+            </div>
+            <div id="status-text" class="status-text" aria-live="polite">
+              Ziehe die bunten Holzteile auf die passende Form!
+            </div>
+          </div>
+
+          <div class="tools-row">
+            <button id="btn-rotate" class="action-btn btn-rotate" type="button" aria-label="Ausgewähltes Teil drehen">
+              <span>🔄</span> <span class="tool-label">Drehen</span>
+            </button>
+            <button id="btn-flip" class="action-btn btn-flip" type="button" aria-label="Parallelogramm spiegeln">
+              <span>↔️</span> <span class="tool-label">Spiegeln</span>
+            </button>
+            <button id="btn-hint" class="action-btn btn-hint" type="button" aria-label="Tipp anzeigen">
+              <span>💡</span> <span class="tool-label">Tipp</span>
+            </button>
+            <button id="btn-reset" class="action-btn btn-reset" type="button" aria-label="Figur neu starten">
+              <span>↺</span> <span class="tool-label">Neu</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Formen-Zauber!</h1>
+          <p class="modal-subtitle">Zaubere aus bunten Holzteilen Häuser, Tiere, Raketen und Burgen!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🏠</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es eine Zauber-Figur!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

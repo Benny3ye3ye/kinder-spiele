@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lese-Memory!</title>
+  <meta name="description" content="Finde immer das passende Bild zum Wort – das zauberhafte Erstleser-Memory für Kinder ab 6 Jahren." />
+  <meta name="theme-color" content="#A78BFA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lese-Memory" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Zauberhafte Pastell-Bilderbuch-Kulisse im Hintergrund -->
+  <div class="storybook-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#DDD6FE"/>
+          <stop offset="48%" stop-color="#E0F2FE"/>
+          <stop offset="100%" stop-color="#DCFCE7"/>
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky-grad)"/>
+      <circle cx="1020" cy="130" r="190" fill="url(#sun-glow)"/>
+      <!-- Sanfte Märchen-Wolken -->
+      <g fill="#FFFFFF" opacity="0.62">
+        <path d="M90,155 Q115,115 162,126 Q190,94 236,118 Q272,118 282,155 Z"/>
+        <path d="M880,195 Q902,162 942,172 Q968,144 1006,164 Q1038,164 1046,195 Z"/>
+        <path d="M510,108 Q528,84 558,92 Q578,72 608,86 Q632,86 638,108 Z"/>
+      </g>
+      <!-- Sanfte Pastell-Hügel -->
+      <path d="M-40,700 Q260,565 620,680 Q960,765 1240,635 L1240,840 L-40,840 Z" fill="#BBF7D0" opacity="0.72"/>
+      <path d="M-40,745 Q360,645 780,730 Q1040,785 1240,715 L1240,840 L-40,840 Z" fill="#A7F3D0" opacity="0.6"/>
+      <!-- Kleine Glitzersterne -->
+      <g fill="#FDE047" opacity="0.85">
+        <polygon points="150,260 154,270 164,271 156,278 158,288 150,283 142,288 144,278 136,271 146,270"/>
+        <polygon points="1090,340 1094,350 1104,351 1096,358 1098,368 1090,363 1082,368 1084,358 1076,351 1086,350"/>
+        <polygon points="96,540 99,547 106,548 101,553 102,560 96,556 90,560 91,553 86,548 93,547"/>
+        <polygon points="1115,595 1118,602 1125,603 1120,608 1121,615 1115,611 1109,615 1110,608 1105,603 1112,602"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <!-- Obere Leiste -->
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele" style="text-decoration:none">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🐣</span>
+          <span id="level-name">Stufe 1 · Mini-Memory</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <!-- Karten-Tisch -->
+      <section class="board-zone" aria-label="Memory-Karten">
+        <div id="memory-table" class="memory-table">
+          <div id="memory-grid" class="memory-grid grid-3x2" role="group" aria-label="Karten aufdecken"></div>
+        </div>
+      </section>
+
+      <!-- Untere Steuerleiste -->
+      <section class="toolbar-zone" aria-label="Hilfen und Anzeige">
+        <div class="toolbar-card">
+          <div class="status-row">
+            <div class="pairs-badge" aria-live="polite">
+              <span>Paare</span>
+              <strong id="pairs-count">0/3</strong>
+            </div>
+            <div id="status-pill" class="status-bubble" aria-live="polite">
+              Decke immer 1 gelbe Bild-Karte und 1 blaue Wort-Karte (Aa) auf!
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button id="btn-case" class="action-btn btn-case" type="button" aria-pressed="false" aria-label="Großbuchstaben oder normale Schrift umschalten">
+              <span id="case-label" class="case-pill-text">ABC</span>
+              <span class="action-sub">Schrift</span>
+            </button>
+            <button id="btn-read" class="action-btn btn-read" type="button" aria-pressed="false" aria-label="Vorlesen ein- oder ausschalten">
+              <svg class="action-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+                <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span id="read-state-label">Vorlesen</span>
+            </button>
+            <button id="btn-hint" class="action-btn btn-hint" type="button" aria-label="Tipp anzeigen">
+              <span>💡</span>
+              <span>Tipp</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Lese-Memory!</h1>
+          <p class="modal-subtitle">Finde immer das passende Bild zum Wort!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🐣</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Juhu! Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es einen Lese-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

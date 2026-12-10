@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unsere Kinder-Spiele</title>
+  <meta name="description" content="15 liebevolle, werbefreie Lernspiele für Kinder – inspiriert von GCompris." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#3AA8FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Spiele" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --font: 'Nunito', 'Quicksand', 'Segoe UI', ui-rounded, system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: #1E293B;
+      background: linear-gradient(180deg, #5BB8FF 0%, #A9DCFF 58%, #FFF0C2 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 20px 48px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 1060px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hub-logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 24px;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 12px 28px rgba(20, 50, 82, 0.24);
+      display: block;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4.5vw, 2.8rem);
+      font-weight: 900;
+      color: #FFFFFF;
+      text-shadow: 0 4px 16px rgba(24, 65, 115, 0.28);
+    }
+    header p {
+      margin: 8px 0 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #1E3A5F;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      text-decoration: none;
+      color: inherit;
+      background: rgba(255, 253, 248, 0.95);
+      border: 4px solid #FFFFFF;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s;
+    }
+    .card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 22px 44px rgba(15, 23, 42, 0.2);
+    }
+    .card img {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+    .card h2 {
+      margin: 4px 0 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #55657D;
+      line-height: 1.4;
+    }
+    .play-pill {
+      margin-top: 6px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #3BE07E 0%, #24B861 100%);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: 0 4px 0 #1A8C49;
+    }
+    .card.coming-soon {
+      opacity: 0.68;
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+    .soon-icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.2rem;
+    }
+    .offline-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .hub-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 3px solid #FFFFFF;
+      background: rgba(255, 253, 248, 0.94);
+      color: #1E3A5F;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(20, 50, 82, 0.14);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
+    }
+    .hub-action-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+    }
+    .hub-action-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .hub-action-btn:disabled {
+      opacity: 0.85;
+      cursor: default;
+    }
+    .hub-action-btn.ready {
+      background: #DCFCE7;
+      color: #14532D;
+      border-color: #FFFFFF;
+    }
+    .hub-action-btn.install-btn {
+      background: #FEF3C7;
+      color: #78350F;
+    }
+    .hub-note {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1E3A5F;
+      background: rgba(255, 255, 255, 0.55);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img class="hub-logo" src="./icons/icon.svg" alt="Unsere Kinder-Spiele Logo" />
+      <h1>Unsere Kinder-Spiele</h1>
+      <p>15 kleine, werbefreie Lernspiele – inspiriert von GCompris</p>
+      <div class="offline-bar">
+        <button id="btn-offline" class="hub-action-btn hidden" type="button">
+          <span id="offline-icon">📥</span>
+          <span id="offline-label">Alle 15 Spiele offline speichern</span>
+        </button>
+        <button id="btn-hub-install" class="hub-action-btn install-btn hidden" type="button">
+          <span>📲</span>
+          <span>Als App installieren</span>
+        </button>
+      </div>
+      <div id="hub-note" class="hub-note hidden" aria-live="polite"></div>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="./uhrzeit/">
+        <img src="./uhrzeit/icons/icon.svg" alt="Uhrzeit-Abenteuer" />
+        <h2>Uhrzeit-Abenteuer</h2>
+        <p>Spielerisch die Uhr lernen mit Eule Tiki, 6 Stufen und lebendigem Tag-&amp;-Nacht-Himmel.</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./stau/">
+        <img src="./stau/icons/icon.svg" alt="Stau-Alarm!" />
+        <h2>Stau-Alarm!</h2>
+        <p>Schiebe bunte Spielzeugautos &amp; LKW auf dem Parkplatz, bis der rote Flitzer frei fahren kann!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./labyrinth/">
+        <img src="./labyrinth/icons/icon.svg" alt="Pinguin-Pfad!" />
+        <h2>Pinguin-Pfad!</h2>
+        <p>Führe Pingo den Pinguin mit Pfeil-Bausteinen übers Eis bis zum goldenen Fisch!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./tangram/">
+        <img src="./tangram/icons/icon.svg" alt="Formen-Zauber!" />
+        <h2>Formen-Zauber!</h2>
+        <p>Drehe und lege bunte Holz-Formen zu Häusern, Tieren und Raketen zusammen!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./zahlenfresser/">
+        <img src="./zahlenfresser/icons/icon.svg" alt="Zahlenfresser!" />
+        <h2>Zahlenfresser!</h2>
+        <p>Hilf Mampfi alle passenden Rechenaufgaben zu futtern – entspannt oder mit Käfer!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./woerter/">
+        <img src="./woerter/icons/icon.svg" alt="Wörter-Kiste!" />
+        <h2>Wörter-Kiste!</h2>
+        <p>Finde fehlende Buchstaben und baue Wörter mit süßen Bildern, Holzsteinen &amp; Vorlesen!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./lesememory/">
+        <img src="./lesememory/icons/icon.svg" alt="Lese-Memory!" />
+        <h2>Lese-Memory!</h2>
+        <p>Decke gelbe Bild-Karten und blaue Wort-Karten auf und finde passende Lese-Paare!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./bilder-sudoku/">
+        <img src="./bilder-sudoku/icons/icon.svg" alt="Bilder-Sudoku!" />
+        <h2>Bilder-Sudoku!</h2>
+        <p>Knobel-Spaß im 4×4-Feld: Jedes süße Bild darf in Reihe, Spalte und Kasten nur einmal sein!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./vier-gewinnt/">
+        <img src="./vier-gewinnt/icons/icon.svg" alt="Vier gewinnt!" />
+        <h2>Vier gewinnt!</h2>
+        <p>Wirf bunte Chips ein und bilde 4 in einer Reihe – gegen 5 lustige Tier-Roboter oder zu zweit!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./wasserkreislauf/">
+        <img src="./wasserkreislauf/icons/icon.svg" alt="Wasserkreislauf!" />
+        <h2>Wasserkreislauf!</h2>
+        <p>Entdecke Sonne, Regenwolke, Wasserwerk, Dusche &amp; Kläranlage in einer lebendigen Landschaft!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./schleuse/">
+        <img src="./schleuse/icons/icon.svg" alt="Kanalschleuse!" />
+        <h2>Kanalschleuse!</h2>
+        <p>Öffne Tore und Wasser-Ventile in der richtigen Reihenfolge, damit die Schiffe sicher schleusen!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./buchstabenregen/">
+        <img src="./buchstabenregen/icons/icon.svg" alt="Buchstaben-Regen!" />
+        <h2>Buchstaben-Regen!</h2>
+        <p>Fange bunte Buchstaben-, Silben- und Wort-Ballons per Tastatur oder Touch-Tastatur!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./kaufladen/">
+        <img src="./kaufladen/icons/icon.svg" alt="Kleiner Kaufladen!" />
+        <h2>Kleiner Kaufladen!</h2>
+        <p>Kaufe Obst, Brezeln &amp; Spielzeug ein, bezahle genau mit Euro &amp; Cent und übe Rückgeld!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./hexagon/">
+        <img src="./hexagon/icons/icon.svg" alt="Erdbeer-Schatz!" />
+        <h2>Erdbeer-Schatz!</h2>
+        <p>Finde die versteckten Erdbeeren im Bienenwaben-Feld – von eisblau (kalt) bis glühend rot (heiß)!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+
+      <a class="card" href="./drei-gewinnt/">
+        <img src="./drei-gewinnt/icons/icon.svg" alt="Tic-Tac-Toe!" />
+        <h2>Tic-Tac-Toe!</h2>
+        <p>Der 3×3-Klassiker mit X &amp; O – tritt gegen 5 süße Tier-Bots an oder spielt zu zweit!</p>
+        <span class="play-pill">Spielen ➜</span>
+      </a>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const btnOffline = document.getElementById('btn-offline');
+      const offlineIcon = document.getElementById('offline-icon');
+      const offlineLabel = document.getElementById('offline-label');
+      const btnInstall = document.getElementById('btn-hub-install');
+      const hubNote = document.getElementById('hub-note');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        btnInstall.classList.remove('hidden');
+      });
+
+      btnInstall.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        btnInstall.classList.add('hidden');
+      });
+
+      function showNote(text) {
+        hubNote.textContent = text;
+        hubNote.classList.remove('hidden');
+      }
+
+      if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+        showNote('🏠 Heimnetz-Modus (HTTP) – für dauerhaftes Offline-Speichern über HTTPS / GitHub Pages öffnen');
+        return;
+      }
+
+      let activeWorker = null;
+      let caching = false;
+
+      function setOfflineUi(state, text) {
+        btnOffline.classList.remove('hidden', 'ready');
+        if (state === 'ready') {
+          btnOffline.classList.add('ready');
+          btnOffline.disabled = false;
+          offlineIcon.textContent = '✅';
+          offlineLabel.textContent = text || 'Alle 15 Spiele offline bereit · 🔄 Aktualisieren';
+        } else if (state === 'loading') {
+          btnOffline.disabled = true;
+          offlineIcon.textContent = '⏳';
+          offlineLabel.textContent = text;
+        } else {
+          btnOffline.disabled = false;
+          offlineIcon.textContent = '📥';
+          offlineLabel.textContent = text || 'Alle 15 Spiele offline speichern (3,2 MB)';
+        }
+      }
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        const msg = event.data || {};
+        if (msg.type === 'CACHE_STATUS') {
+          if (msg.ready) {
+            setOfflineUi('ready');
+          } else {
+            setOfflineUi('idle');
+          }
+        } else if (msg.type === 'CACHE_PROGRESS') {
+          const pct = Math.round((msg.done / Math.max(1, msg.total)) * 100);
+          setOfflineUi('loading', `Speichere offline … ${pct} % (${msg.done}/${msg.total})`);
+        } else if (msg.type === 'CACHE_DONE') {
+          caching = false;
+          if (msg.ready && msg.failed === 0) {
+            setOfflineUi('ready', 'Alle 15 Spiele offline bereit! · 🔄');
+            if (isIOS && !isStandalone) {
+              showNote('Tipp fürs iPad/iPhone: Jetzt in Safari auf Teilen → „Zum Home-Bildschirm“, damit alles dauerhaft bleibt!');
+            }
+          } else {
+            setOfflineUi('idle', `Teilweise gespeichert (${msg.cachedCount}/${msg.total}) – nochmal tippen`);
+          }
+        }
+      });
+
+      async function initSw() {
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          await navigator.serviceWorker.ready;
+          activeWorker = navigator.serviceWorker.controller || reg.active || reg.waiting || reg.installing;
+          setOfflineUi('idle');
+          if (activeWorker) {
+            activeWorker.postMessage({ type: 'CACHE_STATUS' });
+          }
+          if (isIOS && !isStandalone) {
+            showNote('Tipp fürs iPad/iPhone: In Safari „Teilen → Zum Home-Bildschirm“ für Vollbild & dauerhaften Offline-Modus!');
+          }
+        } catch {
+          showNote('Offline-Speichern in diesem Browser leider nicht verfügbar.');
+        }
+      }
+
+      btnOffline.addEventListener('click', async () => {
+        if (caching) return;
+        caching = true;
+        setOfflineUi('loading', 'Starte Offline-Speicherung …');
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const worker = navigator.serviceWorker.controller || reg.active;
+          if (!worker) {
+            caching = false;
+            setOfflineUi('idle');
+            return;
+          }
+          worker.postMessage({ type: 'CACHE_ALL' });
+        } catch {
+          caching = false;
+          setOfflineUi('idle');
+        }
+      });
+
+      initSw();
+    })();
+  </script>
+</body>
+</html>

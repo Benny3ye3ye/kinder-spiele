@@ -1,0 +1,32 @@
+{
+  "name": "Uhrzeit-Abenteuer",
+  "short_name": "Uhrzeit",
+  "description": "Spielerisch die Uhr lernen mit lebendigem Tag-und-Nacht-Himmel – inspiriert von GCompris.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#48B2FF",
+  "theme_color": "#48B2FF",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

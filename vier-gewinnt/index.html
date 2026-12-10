@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Vier gewinnt!</title>
+  <meta name="description" content="Das klassische Vier-gewinnt-Strategiespiel für Kinder ab 6 Jahren – gegen 5 süße Tier-Bots oder zu zweit!" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vier gewinnt" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Fröhliche Strand- & Meer-Bilderbuch-Kulisse -->
+  <div class="storybook-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7DD3FC"/>
+          <stop offset="56%" stop-color="#E0F2FE"/>
+          <stop offset="100%" stop-color="#FEF08A"/>
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky-grad)"/>
+      <circle cx="1010" cy="120" r="185" fill="url(#sun-glow)"/>
+      <g fill="#FFFFFF" opacity="0.68">
+        <path d="M90,145 Q116,108 164,118 Q192,88 238,112 Q274,112 284,145 Z"/>
+        <path d="M870,185 Q896,154 936,164 Q962,138 1002,158 Q1034,158 1044,185 Z"/>
+        <path d="M490,98 Q510,74 540,82 Q562,64 590,78 Q614,78 622,98 Z"/>
+      </g>
+      <path d="M-40,670 Q240,615 580,675 Q920,730 1240,650 L1240,840 L-40,840 Z" fill="#38BDF8" opacity="0.35"/>
+      <path d="M-40,725 Q320,675 740,735 Q1020,775 1240,715 L1240,840 L-40,840 Z" fill="#FDE68A" opacity="0.85"/>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🐧</span>
+          <span id="level-name">Stufe 1 · Baby-Pinguin</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <section class="board-zone" aria-label="Vier-gewinnt-Spielfeld">
+        <div class="board-wrapper">
+          <div id="col-headers" class="col-headers" role="group" aria-label="Spalte wählen"></div>
+          <div class="connect-board-frame">
+            <div id="connect-grid" class="connect-grid" role="grid" aria-label="Vier gewinnt Brett mit 7 Spalten und 6 Reihen"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="toolbar-zone" aria-label="Spielstand und Aktionen">
+        <div class="toolbar-card">
+          <div class="status-row">
+            <div class="players-strip">
+              <div id="pill-p1" class="player-pill active">
+                <span class="chip-dot red"></span>
+                <span id="p1-name">Du</span>
+              </div>
+              <div id="pill-p2" class="player-pill">
+                <span class="chip-dot yellow"></span>
+                <span id="p2-name">Pingo 🐧</span>
+              </div>
+            </div>
+            <div id="status-pill" class="status-bubble" aria-live="polite">
+              Du bist dran! Tippe auf eine Spalte, um einen roten Stein einzuwerfen.
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button id="btn-undo" class="action-btn btn-undo" type="button" aria-label="Letzten Zug rückgängig machen">
+              <span>↩️</span>
+              <span>Zurück</span>
+            </button>
+            <button id="btn-hint" class="action-btn btn-hint" type="button" aria-label="Schlauen Tipp anzeigen">
+              <span>💡</span>
+              <span>Tipp</span>
+            </button>
+            <button id="btn-new-game" class="action-btn btn-new" type="button" aria-label="Neue Runde starten">
+              <span>🔄</span>
+              <span>Neue Runde</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Vier gewinnt!</h1>
+          <p class="modal-subtitle">Wähle deinen Gegner – oder spielt zu zweit an einem Gerät!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🐧</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Fantastisch gespielt! Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Besiege jeden Gegner 2× (oder spiele 2× zu zweit) für alle 6 Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

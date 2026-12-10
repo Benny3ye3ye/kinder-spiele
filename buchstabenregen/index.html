@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Buchstaben-Regen!</title>
+  <meta name="description" content="Bunte Ballons mit Buchstaben, Umlauten, Silben und ersten Wörtern fangen – 6 Stufen für Erstklässler ab 6 Jahren." />
+  <meta name="theme-color" content="#6366F1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Buchstaben-Regen" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sonnige Himmel- & Wiesen-Bilderbuch-Kulisse -->
+  <div class="storybook-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#818CF8"/>
+          <stop offset="44%" stop-color="#BAE6FD"/>
+          <stop offset="100%" stop-color="#FEF9C3"/>
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FDE047" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky-grad)"/>
+      <circle cx="1040" cy="118" r="195" fill="url(#sun-glow)"/>
+      <g fill="#FFFFFF" opacity="0.66">
+        <path d="M75,148 Q104,104 154,116 Q184,84 232,110 Q268,110 278,148 Z"/>
+        <path d="M875,180 Q904,146 946,158 Q974,132 1014,152 Q1046,152 1056,180 Z"/>
+        <path d="M510,96 Q532,72 562,80 Q584,60 614,76 Q638,76 646,96 Z"/>
+      </g>
+      <path d="M-40,700 Q260,590 610,680 Q950,750 1240,645 L1240,840 L-40,840 Z" fill="#86EFAC" opacity="0.72"/>
+      <path d="M-40,748 Q380,660 790,735 Q1060,780 1240,720 L1240,840 L-40,840 Z" fill="#4ADE80" opacity="0.58"/>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🎈</span>
+          <span id="level-name">Stufe 1 · Vokale-Start</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <!-- Himmel mit schwebenden Ballons -->
+      <section id="play-sky" class="play-sky" aria-label="Buchstaben-Himmel">
+        <div class="sky-clouds" aria-hidden="true">
+          <div class="sky-cloud cloud-a"></div>
+          <div class="sky-cloud cloud-b"></div>
+          <div class="sky-cloud cloud-c"></div>
+        </div>
+        <div id="balloon-layer" class="balloon-layer" aria-live="polite"></div>
+        <div class="sky-meadow" aria-hidden="true">
+          <svg viewBox="0 0 1000 90" preserveAspectRatio="none">
+            <path d="M0,44 Q180,8 370,38 Q620,76 820,26 Q920,4 1000,30 L1000,90 L0,90 Z" fill="#4ADE80"/>
+            <path d="M0,62 Q240,34 520,58 Q780,78 1000,46 L1000,90 L0,90 Z" fill="#22C55E"/>
+            <g>
+              <circle cx="95" cy="56" r="5" fill="#FEF08A"/>
+              <circle cx="240" cy="64" r="4.5" fill="#FFFFFF"/>
+              <circle cx="430" cy="58" r="5" fill="#F472B6"/>
+              <circle cx="670" cy="66" r="4.5" fill="#FEF08A"/>
+              <circle cx="885" cy="52" r="5" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        <div id="pause-overlay" class="pause-overlay hidden">
+          <div class="pause-card">
+            <div class="pause-emoji">⏸️</div>
+            <div class="pause-title">Kurze Pause!</div>
+            <button id="btn-resume" class="primary-btn" type="button">▶️ Weiterfliegen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Steuerleiste + QWERTZ-Tastatur -->
+      <section class="keyboard-zone" aria-label="Steuerung und Tastatur">
+        <div class="toolbar-card">
+          <div class="status-row">
+            <div class="progress-badge" aria-live="polite">
+              <span>🎈</span>
+              <strong id="caught-progress">0/8</strong>
+            </div>
+            <div id="status-pill" class="status-bubble" aria-live="polite">
+              Tippe den Buchstaben auf dem Ballon – mit der Tastatur oder unten!
+            </div>
+            <div class="quick-actions">
+              <button id="btn-speed" class="tool-btn btn-speed" type="button" aria-pressed="false" title="Tempo umschalten">
+                <span id="speed-emoji">🐇</span>
+                <span id="speed-label" class="tool-label">Normal</span>
+              </button>
+              <button id="btn-pause" class="tool-btn btn-pause" type="button" aria-pressed="false" title="Pause">
+                <span id="pause-emoji">⏸️</span>
+                <span class="tool-label">Pause</span>
+              </button>
+              <button id="btn-hint" class="tool-btn btn-hint" type="button" title="Tipp anzeigen">
+                <span>💡</span>
+                <span class="tool-label">Tipp</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="qwertz-keyboard" class="qwertz-keyboard" role="group" aria-label="Deutsche QWERTZ-Tastatur"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Buchstaben-Regen!</h1>
+          <p class="modal-subtitle">Fange die bunten Ballons, bevor sie auf der Wiese landen – mit Tastatur oder Antippen!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🎈</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Super gefangen! Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es einen Ballon-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kleiner Kaufladen!</title>
+  <meta name="description" content="Spielerisch mit Euro und Cent bezahlen und Rückgeld geben – 6 Marktstand-Stufen mit Tipps und Sticker-Album für Kinder ab 6 Jahren." />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kaufladen" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Warme Marktplatz-Bilderbuch-Kulisse -->
+  <div class="storybook-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FDE68A"/>
+          <stop offset="48%" stop-color="#FEF3C7"/>
+          <stop offset="100%" stop-color="#D1FAE5"/>
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky-grad)"/>
+      <circle cx="1020" cy="115" r="200" fill="url(#sun-glow)"/>
+      <g fill="#FFFFFF" opacity="0.65">
+        <path d="M80,140 Q108,100 156,112 Q184,82 232,108 Q266,108 276,140 Z"/>
+        <path d="M880,175 Q908,142 948,154 Q974,128 1012,148 Q1042,148 1052,175 Z"/>
+        <path d="M510,95 Q532,72 560,80 Q582,62 612,78 Q634,78 642,95 Z"/>
+      </g>
+      <path d="M-40,695 Q280,590 620,675 Q960,750 1240,645 L1240,840 L-40,840 Z" fill="#A7F3D0" opacity="0.72"/>
+      <path d="M-40,745 Q380,660 790,735 Q1060,780 1240,715 L1240,840 L-40,840 Z" fill="#6EE7B7" opacity="0.58"/>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🍎</span>
+          <span id="level-name">Stufe 1 · Obststand</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <!-- Marktstand mit Waren & Preisschildern -->
+      <section class="stall-card" aria-label="Marktstand-Auslage">
+        <div class="stall-awning" aria-hidden="true"></div>
+        <div id="stall-display" class="stall-display"></div>
+      </section>
+
+      <!-- Bezahl-Teller -->
+      <section class="tray-card" aria-label="Bezahl-Teller">
+        <div class="tray-header">
+          <div id="tray-title" class="tray-title">🪙 Bezahl-Teller</div>
+          <div class="tray-tools">
+            <div id="tray-sum-pill" class="sum-pill" aria-live="polite">
+              <span>Summe:</span>
+              <strong id="tray-sum-value">0 €</strong>
+            </div>
+            <button id="btn-toggle-sum" class="mini-toggle" type="button" aria-pressed="true" title="Summe ein- oder ausblenden">
+              <span>👀</span>
+              <span class="mini-toggle-label">Summe zeigen</span>
+            </button>
+          </div>
+        </div>
+        <div id="tray-coins" class="tray-coins" role="region" aria-label="Gelegtes Geld – zum Wegnehmen antippen"></div>
+      </section>
+
+      <!-- Geldbeutel & Kassen-Knöpfe -->
+      <section class="wallet-card" aria-label="Geldbeutel und Kasse">
+        <div id="status-pill" class="status-bubble" aria-live="polite">
+          Lege das passende Geld auf den Teller und tippe auf „Bezahlen!“
+        </div>
+
+        <div id="wallet-grid" class="wallet-grid" role="group" aria-label="Münzen und Scheine im Geldbeutel"></div>
+
+        <div class="action-row">
+          <button id="btn-clear" class="tool-btn btn-clear" type="button" aria-label="Teller leeren">
+            <span>🧹</span>
+            <span>Leeren</span>
+          </button>
+          <button id="btn-hint" class="tool-btn btn-hint" type="button" aria-label="Tipp anzeigen">
+            <span>💡</span>
+            <span>Tipp</span>
+          </button>
+          <button id="btn-pay" class="tool-btn btn-pay" type="button">
+            <span>✅</span>
+            <span id="btn-pay-label">Bezahlen!</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Kleiner Kaufladen!</h1>
+          <p class="modal-subtitle">Wähle deinen Marktstand – bezahle mit Euro &amp; Cent oder gib Rückgeld!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🍎</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Super gerechnet! Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jeden gemeisterten Marktstand gibt es einen Kaufladen-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

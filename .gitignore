@@ -1,0 +1,8 @@
+# Private local deployment & tooling (not for public GitHub Pages)
+deploy-pi.sh
+server.py
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+node_modules/

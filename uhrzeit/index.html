@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Uhrzeit-Abenteuer</title>
+  <meta name="description" content="Spielerisch die Uhr lernen mit lebendigem Tag-und-Nacht-Himmel – inspiriert von GCompris." />
+  <meta name="theme-color" content="#48B2FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Uhrzeit" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Lebendiger Tag-und-Nacht-Himmel im Hintergrund -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <svg id="sky-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop id="sky-stop-top" offset="0%" stop-color="#3EA4F8" />
+          <stop id="sky-stop-mid" offset="58%" stop-color="#87D0FF" />
+          <stop id="sky-stop-bot" offset="100%" stop-color="#FFE8AE" />
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF6B8" stop-opacity="0.95" />
+          <stop offset="55%" stop-color="#FFD166" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#FFD166" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFFDF0" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#FFFDF0" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <rect width="1200" height="720" fill="url(#sky-grad)" />
+
+      <!-- Funkelnde Sterne für die Nacht -->
+      <g id="sky-stars" opacity="0" fill="#FFF8D6">
+        <circle class="star-twinkle" cx="120" cy="90" r="3" />
+        <circle class="star-twinkle s2" cx="240" cy="145" r="2.2" />
+        <circle class="star-twinkle" cx="350" cy="70" r="3.2" />
+        <circle class="star-twinkle s3" cx="490" cy="115" r="2.4" />
+        <circle class="star-twinkle" cx="620" cy="64" r="3.4" />
+        <circle class="star-twinkle s2" cx="760" cy="128" r="2.6" />
+        <circle class="star-twinkle s3" cx="890" cy="78" r="3.1" />
+        <circle class="star-twinkle" cx="1020" cy="138" r="2.8" />
+        <circle class="star-twinkle s2" cx="1110" cy="84" r="2.2" />
+        <circle class="star-twinkle s3" cx="170" cy="230" r="2.1" />
+        <circle class="star-twinkle" cx="420" cy="200" r="2.3" />
+        <circle class="star-twinkle s2" cx="830" cy="215" r="2.5" />
+        <circle class="star-twinkle s3" cx="1060" cy="225" r="2.1" />
+      </g>
+
+      <!-- Lächelnde Sonne -->
+      <g id="sky-sun" transform="translate(260, 170)">
+        <circle cx="0" cy="0" r="88" fill="url(#sun-glow)" />
+        <circle cx="0" cy="0" r="42" fill="#FFD166" stroke="#FFF3B0" stroke-width="5" />
+        <circle cx="-13" cy="-5" r="4" fill="#8C5319" />
+        <circle cx="13" cy="-5" r="4" fill="#8C5319" />
+        <path d="M-11 10 Q0 20 11 10" fill="none" stroke="#8C5319" stroke-width="3.5" stroke-linecap="round" />
+      </g>
+
+      <!-- Gemütlicher Halbmond -->
+      <g id="sky-moon" transform="translate(960, 160)" opacity="0">
+        <circle cx="0" cy="0" r="76" fill="url(#moon-glow)" />
+        <path d="M12 -36 A36 36 0 1 0 34 22 A28 28 0 1 1 12 -36 Z" fill="#FFF8D6" />
+      </g>
+
+      <!-- Sanfte Wolken -->
+      <g id="sky-clouds" fill="#FFFFFF" opacity="0.85">
+        <g class="cloud-drift-1">
+          <circle cx="190" cy="165" r="28" />
+          <circle cx="222" cy="155" r="36" />
+          <circle cx="258" cy="168" r="26" />
+          <rect x="184" y="162" width="80" height="29" rx="14" />
+        </g>
+        <g class="cloud-drift-2">
+          <circle cx="880" cy="150" r="24" />
+          <circle cx="910" cy="138" r="34" />
+          <circle cx="944" cy="152" r="24" />
+          <rect x="876" y="146" width="72" height="26" rx="13" />
+        </g>
+        <g class="cloud-drift-3">
+          <circle cx="540" cy="115" r="19" />
+          <circle cx="566" cy="108" r="25" />
+          <circle cx="592" cy="118" r="18" />
+          <rect x="536" y="114" width="60" height="20" rx="10" />
+        </g>
+      </g>
+
+      <!-- Sanfte Hügel & gemütliches Häuschen -->
+      <path id="hill-back" d="M0 570 Q240 470 520 550 T1200 520 L1200 720 L0 720 Z" fill="#6ECB76" />
+      <path id="hill-front" d="M0 618 Q340 535 690 612 T1200 582 L1200 720 L0 720 Z" fill="#4FB562" />
+
+      <!-- Kleines Bäumchen links -->
+      <g transform="translate(115, 525)">
+        <rect x="18" y="34" width="12" height="32" rx="5" fill="#8D5B4C" />
+        <circle cx="24" cy="24" r="24" fill="#3B9B54" />
+        <circle cx="12" cy="30" r="16" fill="#4DBB63" />
+        <circle cx="36" cy="30" r="16" fill="#4DBB63" />
+      </g>
+
+      <!-- Gemütliches Häuschen rechts (Fenster leuchten abends/nachts!) -->
+      <g transform="translate(1010, 505)">
+        <rect x="10" y="38" width="76" height="54" rx="6" fill="#FFF3DC" />
+        <polygon points="0,42 48,4 96,42" fill="#E86A58" />
+        <rect x="64" y="10" width="12" height="22" rx="3" fill="#C75146" />
+        <rect x="40" y="62" width="18" height="30" rx="4" fill="#A2674A" />
+        <rect class="house-window" x="19" y="52" width="15" height="16" rx="3" fill="#BEE9FF" stroke="#B07D5B" stroke-width="2" />
+        <rect class="house-window" x="63" y="52" width="15" height="16" rx="3" fill="#BEE9FF" stroke="#B07D5B" stroke-width="2" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Ebene -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-App -->
+  <div class="app-shell">
+    <!-- Obere Leiste -->
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele" style="text-decoration:none">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div id="level-pill" class="info-pill" aria-live="polite">
+          <span id="level-badge">☀️</span>
+          <span id="level-name">Volle Stunden</span>
+        </div>
+      </div>
+
+      <!-- Fortschritts-Sterne (Spielmodus) oder Tageszeit (Entdecker) -->
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+      <div id="phase-pill" class="info-pill phase-pill hidden">
+        <span id="phase-emoji">☀️</span>
+        <span id="phase-label">am Vormittag</span>
+      </div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <!-- Linke/Zentrale Seite: Große interaktive Uhr -->
+      <section class="clock-zone" aria-label="Interaktive Analoguhr">
+        <div class="clock-frame">
+          <svg id="clock-svg" class="clock-svg" viewBox="0 0 400 400" role="img" aria-label="Uhr mit drehbaren Zeigern"></svg>
+        </div>
+        <div class="clock-legend" id="clock-legend">
+          <span class="legend-chip legend-hour"><i class="dot dot-hour"></i>Stundenzeiger</span>
+          <span class="legend-chip legend-minute" id="legend-minute"><i class="dot dot-minute"></i>Minutenzeiger</span>
+        </div>
+      </section>
+
+      <!-- Rechte Seite: Aufgaben- & Eulen-Karte -->
+      <section class="panel-zone">
+        <div class="task-card" id="task-card">
+          <!-- Maskottchen Eule „Tiki“ + Sprechblase -->
+          <div class="mascot-row">
+            <div class="owl-wrap" id="owl-mascot" aria-hidden="true">
+              <svg viewBox="0 0 110 110" class="owl-svg">
+                <!-- Flügel -->
+                <ellipse class="owl-wing-l" cx="22" cy="68" rx="14" ry="22" fill="#7E57C2" transform="rotate(14 22 68)" />
+                <ellipse class="owl-wing-r" cx="88" cy="68" rx="14" ry="22" fill="#7E57C2" transform="rotate(-14 88 68)" />
+                <!-- Körper -->
+                <ellipse cx="55" cy="64" rx="34" ry="36" fill="#9575CD" />
+                <!-- Bauch -->
+                <ellipse cx="55" cy="74" rx="22" ry="22" fill="#EDE7F6" />
+                <path d="M45 68 Q55 74 65 68 M43 78 Q55 84 67 78" fill="none" stroke="#C5B3E6" stroke-width="3" stroke-linecap="round" />
+                <!-- Ohrbüschel -->
+                <polygon points="26,38 33,18 45,32" fill="#7E57C2" />
+                <polygon points="84,38 77,18 65,32" fill="#7E57C2" />
+                <!-- Große freundliche Augen -->
+                <circle cx="42" cy="46" r="14" fill="#FFFFFF" />
+                <circle cx="68" cy="46" r="14" fill="#FFFFFF" />
+                <circle class="owl-pupil" cx="44" cy="46" r="7" fill="#1E293B" />
+                <circle class="owl-pupil" cx="66" cy="46" r="7" fill="#1E293B" />
+                <circle cx="46" cy="43" r="2.5" fill="#FFFFFF" />
+                <circle cx="68" cy="43" r="2.5" fill="#FFFFFF" />
+                <!-- Schnabel -->
+                <polygon points="55,51 49,59 61,59" fill="#FFB74D" />
+                <!-- Füßchen -->
+                <ellipse cx="43" cy="99" rx="7" ry="4" fill="#FF9800" />
+                <ellipse cx="67" cy="99" rx="7" ry="4" fill="#FF9800" />
+              </svg>
+            </div>
+            <div class="speech-bubble" id="speech-bubble" aria-live="polite">
+              Dreh die Zeiger auf die gesuchte Uhrzeit!
+            </div>
+          </div>
+
+          <!-- Ziel- oder Live-Uhrzeit -->
+          <div class="time-display">
+            <div class="time-eyebrow" id="time-eyebrow">Stell die Uhr auf:</div>
+            <div class="digital-row">
+              <div class="digital-clock" id="digital-clock" aria-live="polite">
+                <span class="digit-h" id="digit-h">03</span>
+                <span class="digit-sep">:</span>
+                <span class="digit-m" id="digit-m">00</span>
+              </div>
+              <button id="btn-speak" class="speak-btn" type="button" aria-label="Uhrzeit vorlesen" title="Vorlesen">
+                <svg class="speak-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3.5 9.5v5h4.2l5.3 4.6V4.9L7.7 9.5H3.5z" fill="currentColor"/>
+                  <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19.2 5.8a8.4 8.4 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="spoken-time" id="spoken-time">drei Uhr</div>
+          </div>
+
+          <!-- Aktionen im Spielmodus -->
+          <div id="game-actions" class="action-row">
+            <button id="btn-hint" class="secondary-btn" type="button">
+              <span>💡</span> Tipp
+            </button>
+            <button id="btn-check" class="primary-btn" type="button">
+              <span>✓</span> Fertig!
+            </button>
+          </div>
+
+          <!-- Aktionen im Entdecker-Modus -->
+          <div id="explorer-actions" class="explorer-actions hidden">
+            <div class="jump-grid">
+              <button class="jump-btn" data-jump="420" type="button">🌅 Morgen</button>
+              <button class="jump-btn" data-jump="720" type="button">☀️ Mittag</button>
+              <button class="jump-btn" data-jump="1110" type="button">🌇 Abend</button>
+              <button class="jump-btn" data-jump="1350" type="button">🌙 Nacht</button>
+            </div>
+            <button id="btn-toggle-24h" class="secondary-btn full-width" type="button">
+              12-Stunden / 24-Stunden wechseln
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Uhrzeit-Abenteuer</h1>
+          <p class="modal-subtitle">Wähle eine Stufe oder dreh einfach frei an der Entdecker-Uhr!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+
+      <button id="btn-start-explorer" class="explorer-banner" type="button">
+        <span class="explorer-icon">🦉</span>
+        <span class="explorer-copy">
+          <strong>Entdecker-Uhr (Freies Spielen)</strong>
+          <span>Zeiger drehen, Sonne &amp; Mond beobachten und Uhrzeit anhören</span>
+        </span>
+        <span class="explorer-arrow">➜</span>
+      </button>
+
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft! -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🌞</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Du hast den Sonnen-Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Für jede geschaffte Stufe gibt es einen neuen Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

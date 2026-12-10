@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tic-Tac-Toe!</title>
+  <meta name="description" content="Das klassische 3×3 Tic-Tac-Toe-Spiel für Kinder ab 6 Jahren – gegen 5 süße Tier-Bots oder zu zweit!" />
+  <meta name="theme-color" content="#8B5CF6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tic-Tac-Toe" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Verspielte Violett- & Pfirsich-Bilderbuch-Kulisse -->
+  <div class="storybook-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#DDD6FE"/>
+          <stop offset="52%" stop-color="#FCE7F3"/>
+          <stop offset="100%" stop-color="#FED7AA"/>
+        </linearGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky-grad)"/>
+      <circle cx="1015" cy="122" r="190" fill="url(#sun-glow)"/>
+      <g fill="#FFFFFF" opacity="0.68">
+        <path d="M88,148 Q116,110 164,120 Q192,88 238,112 Q274,112 284,148 Z"/>
+        <path d="M875,184 Q902,152 942,162 Q968,136 1008,156 Q1040,156 1050,184 Z"/>
+        <path d="M495,96 Q516,72 546,80 Q568,62 596,76 Q620,76 628,96 Z"/>
+      </g>
+      <path d="M-40,685 Q250,595 610,670 Q940,735 1240,635 L1240,840 L-40,840 Z" fill="#C4B5FD" opacity="0.58"/>
+      <path d="M-40,738 Q360,655 775,730 Q1055,775 1240,715 L1240,840 L-40,840 Z" fill="#FDBA74" opacity="0.55"/>
+      <g fill="#FEF08A" opacity="0.85">
+        <polygon points="170,220 174,230 184,233 174,236 170,246 166,236 156,233 166,230"/>
+        <polygon points="1065,280 1069,289 1078,292 1069,295 1065,304 1061,295 1052,292 1061,289"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Haupt-Shell -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn icon-only" href="../" aria-label="Zur Spiele-Übersicht" title="Alle Spiele">🏠</a>
+        <button id="btn-levels" class="pill-btn" type="button" aria-label="Stufen auswählen">
+          <span class="btn-emoji">🗺️</span>
+          <span class="btn-label">Stufen</span>
+        </button>
+        <div class="info-pill" aria-live="polite">
+          <span id="level-badge">🐣</span>
+          <span id="level-name">Stufe 1 · Küken Pieps</span>
+        </div>
+      </div>
+
+      <div id="stars-bar" class="stars-bar" aria-label="Fortschritt"></div>
+
+      <div class="top-group">
+        <button id="btn-install" class="pill-btn install-btn hidden" type="button" aria-label="Als App installieren">
+          <span class="btn-emoji">📲</span>
+          <span class="btn-label">App</span>
+        </button>
+        <button id="btn-stickers" class="pill-btn" type="button" aria-label="Sticker-Album">
+          <span class="btn-emoji">🏆</span>
+          <span id="sticker-count" class="btn-label">0/6</span>
+        </button>
+        <button id="btn-sound" class="pill-btn icon-only" type="button" aria-label="Ton ein oder aus" aria-pressed="false">
+          <svg id="sound-icon-on" class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/>
+            <path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" class="ui-svg-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity="0.5"/>
+            <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Spielfläche -->
+    <main class="play-stage">
+      <section class="board-zone" aria-label="Tic-Tac-Toe-Spielfeld">
+        <div class="ttt-board-frame">
+          <div class="ttt-grid-wrap">
+            <div id="ttt-grid" class="ttt-grid" role="grid" aria-label="3 mal 3 Tic-Tac-Toe Spielfeld"></div>
+            <svg id="win-line-svg" class="win-line-overlay" viewBox="0 0 300 300" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="toolbar-zone" aria-label="Spielstand und Aktionen">
+        <div class="toolbar-card">
+          <div class="status-row">
+            <div class="players-strip">
+              <div id="pill-p1" class="player-pill active">
+                <span class="token-dot token-x">X</span>
+                <span id="p1-name">Du</span>
+              </div>
+              <div id="pill-p2" class="player-pill">
+                <span class="token-dot token-o">O</span>
+                <span id="p2-name">Pieps 🐣</span>
+              </div>
+            </div>
+            <div id="status-pill" class="status-bubble" aria-live="polite">
+              Du bist dran! Tippe auf ein freies Feld für dein X.
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button id="btn-undo" class="action-btn btn-undo" type="button" aria-label="Letzten Zug rückgängig machen">
+              <span>↩️</span>
+              <span>Zurück</span>
+            </button>
+            <button id="btn-hint" class="action-btn btn-hint" type="button" aria-label="Schlauen Tipp anzeigen">
+              <span>💡</span>
+              <span>Tipp</span>
+            </button>
+            <button id="btn-new-game" class="action-btn btn-new" type="button" aria-label="Neue Runde starten">
+              <span>🔄</span>
+              <span>Neue Runde</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay: Stufen-Auswahl -->
+  <div id="modal-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <div>
+          <h1 id="levels-title" class="modal-title">Tic-Tac-Toe!</h1>
+          <p class="modal-subtitle">Drei in einer Reihe gewinnen! Wähle deinen Tier-Gegner – oder spielt zu zweit!</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Stufe geschafft -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-sticker" id="victory-sticker">🐣</div>
+      <h2 id="victory-title" class="modal-title">Stufe geschafft!</h2>
+      <p id="victory-text" class="modal-subtitle">Super gespielt! Du hast einen neuen Sticker gewonnen!</p>
+      <div class="victory-actions">
+        <button id="btn-replay-level" class="secondary-btn" type="button">🔄 Nochmal</button>
+        <button id="btn-next-level" class="primary-btn" type="button">Weiter ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Sticker-Album -->
+  <div id="modal-stickers" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+    <div class="modal-card modal-stickers-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickers-title" class="modal-title">Dein Sticker-Album</h2>
+          <p class="modal-subtitle">Sammle 2 Sterne auf jeder Stufe für alle 6 Tic-Tac-Toe-Sticker!</p>
+        </div>
+        <button id="btn-close-stickers" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="stickers-footer">
+        <button id="btn-reset-progress" class="link-btn" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
