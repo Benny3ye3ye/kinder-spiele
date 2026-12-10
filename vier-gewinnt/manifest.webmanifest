@@ -1,7 +1,7 @@
 {
-  "name": "Vier gewinnt!",
-  "short_name": "Vier gewinnt",
-  "description": "Das klassische Vier-gewinnt-Strategiespiel für Kinder ab 6 Jahren – gegen 5 süße Tier-Bots oder zu zweit!",
+  "name": "Vier in einer Reihe!",
+  "short_name": "Vier in Reihe",
+  "description": "Das klassische Vier-in-einer-Reihe-Strategiespiel für Kinder ab 6 Jahren – gegen 5 süße Tier-Bots oder zu zweit!",
   "lang": "de",
   "start_url": "./index.html",
   "scope": "./",

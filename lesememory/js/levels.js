@@ -1,11 +1,11 @@
-// 6 progressive Erstleser-Stufen für Lese-Memory! (3 Runden = 3 Sterne pro Stufe)
+// 6 progressive Erstleser-Stufen für Lese-Paare! (3 Runden = 3 Sterne pro Stufe)
 import { WORDS, ALL_WORD_IDS } from './pictures.js';
 
 export const LEVELS = [
   {
     id: 1,
     badge: '🐣',
-    title: 'Mini-Memory',
+    title: 'Mini-Paare',
     subtitle: '3 Paare · kurze Wörter',
     pairs: 3,
     rounds: 3,

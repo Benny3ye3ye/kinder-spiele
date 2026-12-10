@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lese-memory-v1';
+const CACHE_NAME = 'lese-paare-v2';
 const ASSETS = [
   './',
   './index.html',

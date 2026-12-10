@@ -1,7 +1,7 @@
 {
-  "name": "Lese-Memory!",
-  "short_name": "Lese-Memory",
-  "description": "Finde immer das passende Bild zum Wort – das zauberhafte Erstleser-Memory für Kinder ab 6 Jahren.",
+  "name": "Lese-Paare!",
+  "short_name": "Lese-Paare",
+  "description": "Finde immer das passende Bild zum Wort – das zauberhafte Erstleser-Paarspiel für Kinder ab 6 Jahren.",
   "lang": "de",
   "start_url": "./index.html",
   "scope": "./",
