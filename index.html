@@ -192,6 +192,9 @@
     @media (display-mode: standalone), (display-mode: fullscreen) {
       html, body { min-height: 100vh; }
     }
+    @media (display-mode: standalone) and (orientation: portrait), (display-mode: fullscreen) and (orientation: portrait) {
+      body { padding-top: calc(env(safe-area-inset-top, 0px) + 38px); }
+    }
   </style>
 </head>
 <body>

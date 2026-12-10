@@ -1186,7 +1186,7 @@ body {
 }
 .app-shell {
   height: 100%;
-  padding-top: max(12px, calc(env(safe-area-inset-top, 0px) + 10px));
+  padding-top: max(12px, calc(env(safe-area-inset-top, 0px) + 12px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 10px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -1208,5 +1208,14 @@ body {
   html, body, .garden-backdrop, .app-shell, .modal-backdrop {
     height: 100vh;
     min-height: 100vh;
+  }
+}
+@media (display-mode: standalone) and (orientation: portrait),
+       (display-mode: fullscreen) and (orientation: portrait) {
+  .app-shell {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 38px);
+  }
+  .modal-backdrop {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 38px);
   }
 }

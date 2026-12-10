@@ -1,4 +1,4 @@
-const CACHE_NAME = 'schleuse-v6';
+const CACHE_NAME = 'schleuse-v7';
 const ASSETS = [
   './',
   './index.html',
