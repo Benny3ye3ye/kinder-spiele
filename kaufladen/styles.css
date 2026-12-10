@@ -925,7 +925,9 @@ body {
 .app-shell {
   height: 100%;
   padding-top: max(12px, calc(env(safe-area-inset-top, 0px) + 10px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
 }
 .modal-backdrop {
   position: fixed;

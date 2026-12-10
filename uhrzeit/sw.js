@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uhrzeit-abenteuer-v5';
+const CACHE_NAME = 'uhrzeit-abenteuer-v6';
 const ASSETS = [
   './',
   './index.html',

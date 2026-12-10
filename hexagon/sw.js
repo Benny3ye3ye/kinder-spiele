@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hexagon-erdbeer-schatz-v5';
+const CACHE_NAME = 'hexagon-erdbeer-schatz-v6';
 const ASSETS = [
   './',
   './index.html',

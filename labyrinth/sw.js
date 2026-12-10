@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pinguin-pfad-v5';
+const CACHE_NAME = 'pinguin-pfad-v6';
 const ASSETS = [
   './',
   './index.html',
