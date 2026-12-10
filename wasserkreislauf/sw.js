@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wasserkreislauf-v4';
+const CACHE_NAME = 'wasserkreislauf-v5';
 const ASSETS = [
   './',
   './index.html',

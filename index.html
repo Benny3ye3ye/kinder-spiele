@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Unsere Kinder-Spiele</title>
   <meta name="description" content="15 liebevolle, werbefreie Lernspiele für Kinder." />
   <meta name="robots" content="noindex, nofollow" />
@@ -189,6 +189,9 @@
       border-radius: 999px;
     }
     .hidden { display: none !important; }
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body { min-height: 100vh; }
+    }
   </style>
 </head>
 <body>

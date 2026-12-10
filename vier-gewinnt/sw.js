@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vier-in-einer-reihe-v4';
+const CACHE_NAME = 'vier-in-einer-reihe-v5';
 const ASSETS = [
   './',
   './index.html',

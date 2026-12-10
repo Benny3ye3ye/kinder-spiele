@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#38BDF8",
-  "theme_color": "#38BDF8",
+  "background_color": "#67D4F6",
+  "theme_color": "#67D4F6",
   "categories": ["education", "kids", "games"],
   "icons": [
     {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bilder-sudoku-v4';
+const CACHE_NAME = 'bilder-sudoku-v5';
 const ASSETS = [
   './',
   './index.html',
