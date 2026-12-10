@@ -1,5 +1,5 @@
 // Zentraler Offline-Service-Worker für den gesamten Kinder-Spiele-Hub (alle 15 Spiele)
-const CACHE_NAME = "kinder-spiele-hub-v2";
+const CACHE_NAME = "kinder-spiele-hub-v3";
 
 const HUB_SHELL = [
   "./",

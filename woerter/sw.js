@@ -1,4 +1,4 @@
-const CACHE_NAME = 'woerter-kiste-v1';
+const CACHE_NAME = 'woerter-kiste-v3';
 const ASSETS = [
   './',
   './index.html',

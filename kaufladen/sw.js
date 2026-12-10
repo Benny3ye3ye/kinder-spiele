@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaufladen-v1';
+const CACHE_NAME = 'kaufladen-v3';
 const ASSETS = [
   './',
   './index.html',

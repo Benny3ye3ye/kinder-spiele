@@ -1,4 +1,4 @@
-const CACHE_NAME = 'buchstabenregen-v1';
+const CACHE_NAME = 'buchstabenregen-v3';
 const ASSETS = [
   './',
   './index.html',

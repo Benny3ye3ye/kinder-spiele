@@ -1,4 +1,4 @@
-const CACHE_NAME = 'formen-zauber-v1';
+const CACHE_NAME = 'formen-zauber-v3';
 const ASSETS = [
   './',
   './index.html',

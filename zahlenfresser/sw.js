@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zahlenfresser-v1';
+const CACHE_NAME = 'zahlenfresser-v3';
 const ASSETS = [
   './',
   './index.html',
