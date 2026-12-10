@@ -74,6 +74,7 @@ export class LivingSky {
     if (this.themeMeta) {
       this.themeMeta.setAttribute('content', topCol);
     }
+    document.documentElement.style.backgroundColor = topCol;
 
     // Sonnenbogen: 05:45 bis 19:45 (14 Stunden)
     const sunProgress = (h - 5.75) / 14.0;

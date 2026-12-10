@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stau-alarm-v3';
+const CACHE_NAME = 'stau-alarm-v4';
 const ASSETS = [
   './',
   './index.html',
